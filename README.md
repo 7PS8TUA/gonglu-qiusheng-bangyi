@@ -8,7 +8,10 @@
 
 ## 在线试玩
 
-<https://4kp1c8hnygy99.doubao.link/app/app_17m70rg6jqz>
+- GitHub Pages：<https://7ps8tua.github.io/gonglu-qiusheng-bangyi/>
+- 备用地址：<https://4kp1c8hnygy99.doubao.link/app/app_17m70rg6jqz>
+
+> 想离线玩：点右上角 **Code → Download ZIP**，解压后双击 `index.html` 即可。
 
 ## 快速开始
 
