@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公路求生 · 榜一</title>
+<style>
+:root{
+  --bg:#070809; --panel:#0c1012; --panel2:#101619; --line:#1d262b; --line2:#2a363c;
+  --txt:#ccd6db; --dim:#6c7d86; --red:#e23c3c; --red2:#8f1f1f;
+  --gold:#e8b45a; --cyan:#5fd0e8; --green:#78d98a; --purple:#a98bff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #17202a 0%, transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, #1a1210 0%, transparent 55%),
+    var(--bg);
+  color:var(--txt);
+  font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  font-size:14px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);
+  opacity:.55;
+}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 18px 40px}
+/* ===== 头部 ===== */
+header{
+  position:sticky;top:0;z-index:60;
+  background:rgba(7,8,9,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.head-in{max-width:1440px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-size:19px;letter-spacing:3px;font-weight:900;color:#f2f6f8}
+.brand b span{color:var(--red)}
+.brand em{font-style:normal;font-size:11px;letter-spacing:2px;color:var(--dim);border:1px solid var(--line2);padding:1px 6px}
+.prog{flex:1;min-width:240px}
+.prog-top{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);letter-spacing:1px;margin-bottom:4px}
+.prog-top b{color:var(--gold);font-family:Consolas,monospace}
+.track{position:relative;height:6px;background:#141a1e;border:1px solid #1e272c;border-radius:3px}
+.track>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a1d1d,var(--red),#ff8b5e);transition:width .5s}
+.track>u{
+  position:absolute;top:-5px;left:0;width:2px;height:16px;background:#fff;
+  box-shadow:0 0 8px #fff;transition:left .5s;border-radius:2px;
+}
+.hday{font-size:12px;color:var(--dim);letter-spacing:1px;white-space:nowrap}
+.hday b{color:var(--txt);font-family:Consolas,monospace}
+/* ===== 布局 ===== */
+.grid{display:grid;grid-template-columns:262px minmax(0,1fr) 320px;gap:14px;margin-top:16px;align-items:start}
+.panel{
+  background:linear-gradient(180deg,rgba(18,25,28,.92),rgba(10,14,16,.95));
+  border:1px solid var(--line);border-radius:4px;position:relative;
+}
+.panel::before,.panel::after{
+  content:"";position:absolute;width:10px;height:10px;border:1px solid var(--red2);opacity:.7
+}
+.panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.p-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;border-bottom:1px solid var(--line);
+  font-size:11px;letter-spacing:2px;color:var(--dim);
+}
+.p-head b{color:var(--txt);letter-spacing:1px;font-size:12px}
+.p-head i{font-style:normal;color:var(--red);font-family:Consolas,monospace;font-size:11px}
+/* ===== 玩家面板 ===== */
+.player{padding:0 0 12px}
+.idcard{padding:12px 12px 6px}
+.nm{display:flex;align-items:center;gap:8px}
+.nm h3{font-size:16px;letter-spacing:2px;font-weight:800}
+.nm .lv{font-size:10px;letter-spacing:1px;color:#0a0c0d;background:var(--gold);padding:1px 6px;border-radius:2px;font-weight:700}
+.car{font-size:11px;color:var(--dim);margin-top:4px;letter-spacing:1px}
+.rankbox{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+.rankbox b{font-family:Impact,Consolas,monospace;font-size:34px;line-height:1;color:var(--red);letter-spacing:1px}
+.rankbox span{font-size:11px;color:var(--dim);letter-spacing:1px}
+.bars{padding:4px 12px 0}
+.bar-row{margin-top:9px}
+.bar-lab{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:3px;letter-spacing:.5px}
+.bar-lab b{color:#dfe7ea;font-family:Consolas,monospace;font-weight:400}
+.bar{height:7px;background:#111719;border:1px solid #1f292e;border-radius:2px;overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;transition:width .4s;border-radius:1px}
+.bar.hp>i{background:linear-gradient(90deg,#6d1b1b,#e23c3c)}
+.bar.fuel>i{background:linear-gradient(90deg,#6d531b,#e8b45a)}
+.bar.ammo>i{background:linear-gradient(90deg,#1b4a6d,#5fd0e8)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 12px 0;margin-top:10px;border-top:1px dashed #1c2529}
+.stat{font-size:11px;color:var(--dim);display:flex;justify-content:space-between;gap:6px}
+.stat b{color:#e6eef1;font-family:Consolas,monospace;font-weight:400}
+.skills{padding:10px 12px 0}
+.skill{font-size:11px;color:var(--dim);padding:3px 0;display:flex;gap:6px;align-items:center}
+.skill on{}
+.skill .dot{width:4px;height:4px;background:var(--line2);border-radius:50%;flex:none}
+.skill.on{color:var(--gold)}
+.skill.on .dot{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+/* 排行榜 */
+.ranklist{padding:8px 10px 12px}
+.rk{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 4px;border-bottom:1px solid rgba(29,38,43,.55)}
+.rk:last-child{border:0}
+.rk .no{width:16px;font-family:Consolas,monospace;color:var(--dim);font-size:11px}
+.rk .nmx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b9c6cc}
+.rk .sc{font-family:Consolas,monospace;font-size:11px;color:var(--dim)}
+.rk.me{background:rgba(226,60,60,.1);border-left:2px solid var(--red);padding-left:2px}
+.rk.me .nmx{color:#fff;font-weight:700}
+.rk.me .sc{color:var(--gold)}
+.rk.top .no{color:var(--gold)}
+.rk.dead .nmx{text-decoration:line-through;color:#4d5b62}
+/* ===== 舞台 ===== */
+.stage{
+  min-height:560px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#0b1114 0%,#0a0e10 60%,#080a0b 100%);
+  border:1px solid var(--line);border-radius:4px;
+}
+.scene{position:absolute;inset:0;overflow:hidden;opacity:.9}
+.scene .sky{
+  position:absolute;inset:0 0 42% 0;
+  background:
+   radial-gradient(420px 180px at 62% 78%, rgba(226,60,60,.18), transparent 70%),
+   radial-gradient(600px 260px at 30% 68%, rgba(232,180,90,.10), transparent 70%),
+   linear-gradient(180deg,#0a0f13 0%,#121a1e 68%,#1b2428 100%);
+}
+.scene .sun{
+  position:absolute;left:62%;top:34%;width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle,#ff9d6b 0%,#e2452b 45%,rgba(226,69,43,0) 72%);
+  filter:blur(1px);opacity:.55;
+}
+.scene .ridge{
+  position:absolute;left:0;right:0;bottom:42%;height:120px;
+  background:
+    linear-gradient(180deg,transparent 40%,#0a0e10 100%),
+    repeating-linear-gradient(105deg,#121a1e 0 40px,#0d1417 40px 80px);
+  clip-path:polygon(0 70%,6% 48%,13% 62%,22% 30%,31% 58%,40% 40%,50% 66%,58% 46%,68% 60%,78% 34%,88% 55%,95% 42%,100% 60%,100% 100%,0 100%);
+  opacity:.85;
+}
+.scene .road{
+  position:absolute;left:-25%;right:-25%;bottom:0;height:46%;
+  background:linear-gradient(180deg,#141b1f,#0b0f11);
+  transform:perspective(320px) rotateX(58deg);transform-origin:bottom center;
+  border-top:1px solid #2a363c;
+}
+.scene .road::before{
+  content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;
+  background:repeating-linear-gradient(to bottom,rgba(232,180,90,.85) 0 20px,transparent 20px 54px);
+  animation:lane 1.1s linear infinite;
+}
+@keyframes lane{from{background-position-y:0}to{background-position-y:54px}}
+.scene .fog{
+  position:absolute;inset:auto 0 0 0;height:52%;
+  background:linear-gradient(180deg,transparent,rgba(10,14,16,.92) 70%,#080a0b 100%);
+}
+.scene .dust{
+  position:absolute;inset:0;
+  background-image:radial-gradient(1px 1px at 20% 40%,rgba(255,255,255,.5),transparent),
+                   radial-gradient(1px 1px at 70% 30%,rgba(255,255,255,.35),transparent),
+                   radial-gradient(1px 1px at 45% 70%,rgba(255,255,255,.3),transparent);
+  background-size:220px 180px,300px 240px,180px 260px;opacity:.5;
+  animation:drift 18s linear infinite;
+}
+@keyframes drift{from{background-position:0 0}to{background-position:-220px 0}}
+.stage-in{position:relative;z-index:2}
+#stageIn{padding:18px}
+/* 空闲卡 */
+.idle-tag{font-size:11px;letter-spacing:3px;color:var(--dim);margin-bottom:14px}
+.idle-tag em{font-style:normal;color:var(--red)}
+.odo{font-family:Impact,Consolas,monospace;font-size:15px;letter-spacing:1px;color:var(--gold)}
+.odo b{font-size:30px;color:#fff;letter-spacing:1px}
+.stage-h{font-size:24px;font-weight:900;letter-spacing:2px;margin:10px 0 6px;color:#f2f7f9}
+.stage-p{color:#93a4ac;font-size:13px;max-width:560px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+/* 按钮 */
+.btn{
+  background:linear-gradient(180deg,#182023,#11171a);border:1px solid #2a363c;color:#cfdae0;
+  padding:9px 14px;border-radius:3px;font-size:13px;letter-spacing:1px;transition:.18s;
+  display:flex;flex-direction:column;gap:2px;text-align:left;
+}
+.btn:hover:not(:disabled){border-color:var(--red);color:#fff;box-shadow:0 0 0 1px rgba(226,60,60,.25),0 0 18px rgba(226,60,60,.18) inset;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn b{font-weight:600;letter-spacing:1px;font-size:13px}
+.btn span{font-size:11px;color:var(--dim);letter-spacing:.5px;font-weight:400}
+.btn.primary{background:linear-gradient(180deg,#7d1f1f,#4a1010);border-color:#b83535;color:#ffe9e9}
+.btn.primary:hover{background:linear-gradient(180deg,#a32828,#5c1313);border-color:#ff5f5f}
+.btn.primary span{color:#e7b3b3}
+.btn.big{padding:13px 22px}
+.btn.big b{font-size:15px;letter-spacing:3px}
+.btn.ghost{background:transparent}
+.btn.gold{border-color:#7d6229;color:var(--gold)}
+.btn.gold:hover{border-color:var(--gold)}
+/* 事件卡 */
+.evt{max-width:720px}
+.evt-top{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--dim);letter-spacing:1px}
+.tag{padding:1px 7px;border:1px solid var(--line2);border-radius:2px;font-size:10px;letter-spacing:1px}
+.tag.loot{color:var(--gold);border-color:#6d5527;background:rgba(232,180,90,.07)}
+.tag.pvp{color:var(--red);border-color:#6d2a2a;background:rgba(226,60,60,.08)}
+.tag.mon{color:var(--purple);border-color:#4a3f78;background:rgba(169,139,255,.07)}
+.tag.opp{color:var(--cyan);border-color:#28525f;background:rgba(95,208,232,.07)}
+.tag.copy{color:#ff8a5c;border-color:#7a3a24;background:rgba(255,138,92,.08)}
+.evt h2{font-size:26px;font-weight:900;letter-spacing:1px;margin:10px 0 10px;color:#f4f8fa}
+.evt-text{color:#9fb0b8;font-size:13.5px;line-height:1.95;white-space:pre-wrap;max-width:660px}
+.evt-text b{color:#e8b45a;font-weight:600}
+.evt-text i{font-style:normal;color:#e23c3c}
+.choices{display:grid;gap:9px;margin-top:20px;max-width:600px}
+.choices .btn{padding:11px 14px}
+.hr{height:1px;background:linear-gradient(90deg,#2a363c,transparent);margin:16px 0}
+/* 结果卡 */
+.result .res-body{font-size:14px;line-height:2;color:#c3d1d8}
+.result .res-body b{color:var(--gold)}
+.result .res-body .up{color:var(--green)}
+.result .res-body .down{color:var(--red)}
+.result h2{font-size:20px;letter-spacing:2px;color:#fff}
+.result .btn{margin-top:18px;width:210px}
+/* 战斗 */
+.fight-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.enemy h2{margin:6px 0 2px}
+.enemy .sub{font-size:11px;color:var(--dim);letter-spacing:1px}
+.ebar{width:280px;margin-top:8px}
+.ebar .bar{height:10px}
+.ebar .bar>i{background:linear-gradient(90deg,#4a1a5e,#a98bff)}
+.slash{
+  position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(circle at 50% 45%,rgba(255,80,60,.35),transparent 55%);
+  opacity:0;
+}
+.slash.on{animation:hit .32s ease-out}
+@keyframes hit{0%{opacity:.9}100%{opacity:0}}
+.flog{
+  margin-top:16px;border:1px solid var(--line);background:rgba(6,9,10,.6);
+  padding:8px 12px;height:120px;overflow-y:auto;font-size:12px;line-height:1.9;color:#8fa0a8;
+  font-family:Consolas,"Microsoft YaHei",monospace;
+}
+.flog div{opacity:0;animation:fin .25s forwards}
+@keyframes fin{to{opacity:1}}
+.flog .dmg{color:#ff8080}
+.flog .good{color:#78d98a}
+.flog .warnx{color:var(--gold)}
+/* ===== 公屏 ===== */
+.feedwrap{display:flex;flex-direction:column;height:560px}
+.feed-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--line)}
+.feed-head b{font-size:12px;letter-spacing:2px;color:var(--txt)}
+.live{font-size:10px;color:var(--green);letter-spacing:1px;display:flex;align-items:center;gap:5px}
+.live i{width:5px;height:5px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.feed{flex:1;overflow-y:auto;padding:10px 12px;font-size:12px;line-height:1.85;
+  font-family:Consolas,"Microsoft YaHei",monospace;scrollbar-width:thin}
+.feed::-webkit-scrollbar{width:4px}
+.feed::-webkit-scrollbar-thumb{background:#243136;border-radius:2px}
+.msg{margin-bottom:7px;word-break:break-word;animation:fin .2s}
+.msg.sys{color:#6fa9bd}
+.msg.sys::before{content:"[系统] ";color:#3f6d7c}
+.msg.rank{color:var(--gold)}
+.msg.dead{color:#c95555}
+.msg.chat{color:#7c8b93}
+.msg.warn{color:#e07a3c}
+.msg.me{color:#9fe0ab}
+.msg.headline{color:#fff;font-weight:700;border-left:2px solid var(--red);padding-left:8px;background:rgba(226,60,60,.08);padding-top:4px;padding-bottom:4px}
+.msg .who{color:#b8c6cc}
+/* ===== 弹窗 ===== */
+.mask{position:fixed;inset:0;background:rgba(4,6,7,.82);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.modal{width:min(660px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#121a1d,#0b1012);border:1px solid #2a363c;border-radius:4px;position:relative}
+.modal .p-head{position:sticky;top:0;background:#121a1d;z-index:2}
+.modal-body{padding:14px 16px 18px}
+.shop-sec{margin-bottom:14px}
+.shop-t{font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:8px}
+.shop-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #1b2428}
+.shop-item .l b{font-size:13px;color:#dfe8ec;display:block}
+.shop-item .l span{font-size:11px;color:var(--dim)}
+.shop-item .r{display:flex;align-items:center;gap:8px}
+.price{font-family:Consolas,monospace;font-size:12px;color:var(--gold)}
+.mini{background:#182023;border:1px solid #2c3a40;color:#cfdae0;padding:5px 11px;border-radius:2px;font-size:12px}
+.mini:hover:not(:disabled){border-color:var(--red);color:#fff}
+.mini:disabled{opacity:.35;cursor:not-allowed}
+.mini-in{background:#0d1214;border:1px solid #2a363c;color:#e8eef1;padding:5px 9px;border-radius:2px;width:118px;font-family:inherit;font-size:12px;letter-spacing:1px;outline:none}
+.mini-in:focus{border-color:var(--gold)}
+/* 开场 */
+#intro{position:fixed;inset:0;z-index:300;background:
+  radial-gradient(900px 500px at 50% 40%, rgba(120,20,20,.28), transparent 65%), #050607;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+#intro.gone{display:none}
+.big-t{font-size:clamp(38px,7vw,74px);font-weight:900;letter-spacing:.16em;color:#f4f7f8;line-height:1.05;text-shadow:0 0 40px rgba(226,60,60,.35)}
+.big-t em{font-style:normal;color:var(--red);letter-spacing:.06em}
+.sub-t{margin-top:14px;font-size:12px;letter-spacing:.5em;color:#7d8b92}
+.rule{margin-top:26px;font-size:12.5px;color:#8d9ba3;line-height:2;max-width:560px}
+.rule b{color:var(--gold);font-weight:500}
+#intro .row{justify-content:center;margin-top:30px}
+.stamp{position:absolute;top:8%;right:10%;border:2px solid rgba(226,60,60,.5);color:rgba(226,60,60,.55);
+  padding:6px 12px;font-size:12px;letter-spacing:4px;transform:rotate(-8deg)}
+/* 背包 */
+.bag{padding:10px 12px 12px;border-top:1px dashed #1c2529;margin-top:10px}
+.bag-t{font-size:11px;letter-spacing:2px;color:var(--dim);display:flex;justify-content:space-between;margin-bottom:6px}
+.item{display:flex;gap:8px;align-items:flex-start;padding:6px 7px;border:1px solid #1e272c;border-radius:2px;margin-bottom:5px;cursor:pointer;transition:.15s;background:rgba(255,255,255,.015)}
+.item:hover{border-color:var(--gold);background:rgba(232,180,90,.07)}
+.item .nm2{font-size:12px;color:#dfe8ec}
+.item .ds{font-size:10.5px;color:var(--dim);line-height:1.5}
+.item.empty{display:block;opacity:.6;cursor:default;font-size:11px;color:var(--dim);border-style:dashed;text-align:center}
+/* 创建角色 */
+#create{position:fixed;inset:0;z-index:280;background:radial-gradient(900px 500px at 50% 30%,rgba(90,20,20,.22),transparent 65%),#060708;display:flex;align-items:flex-start;justify-content:center;padding:26px;overflow:auto}
+#create.gone{display:none}
+.cbox{width:min(880px,100%);padding:10px 0;margin:auto}
+.step-line{display:flex;gap:10px;align-items:center;font-size:11px;letter-spacing:3px;color:var(--dim);margin-bottom:12px}
+.step-line b{color:var(--red);font-family:Consolas,monospace}
+.cbox h2{font-size:29px;font-weight:900;letter-spacing:2px;margin-bottom:8px;color:#f4f8fa}
+.cbox p.tip{color:#8b9aa2;font-size:13px;margin-bottom:22px;line-height:1.9}
+.cbox p.tip b{color:var(--gold);font-weight:500}
+.namein{width:100%;max-width:430px;background:#0d1214;border:1px solid #2a363c;color:#f2f7f9;font-size:20px;letter-spacing:5px;padding:12px 16px;border-radius:3px;font-family:inherit;outline:none;transition:.2s}
+.namein:focus{border-color:var(--red);box-shadow:0 0 24px rgba(226,60,60,.16)}
+.namein::placeholder{color:#3d4a51;letter-spacing:5px}
+.cars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.carcard{border:1px solid #232e34;background:linear-gradient(180deg,#111819,#0a0f11);padding:14px;border-radius:3px;cursor:pointer;transition:.2s;position:relative;min-height:184px}
+.carcard:hover{border-color:#4a5b63;transform:translateY(-2px)}
+.carcard.sel{border-color:var(--red);box-shadow:0 0 0 1px rgba(226,60,60,.35),0 0 26px rgba(226,60,60,.14)}
+.carcard .k{font-size:10px;letter-spacing:2px;color:var(--dim);font-family:Consolas,monospace}
+.carcard h3{font-size:16px;margin:7px 0;color:#f0f5f7;letter-spacing:1px}
+.carcard .d{font-size:11.5px;color:#8494a0;line-height:1.7;min-height:52px}
+.carcard .st{font-size:11px;color:#9aa8b0;line-height:2;margin-top:8px;font-family:Consolas,monospace}
+.carcard .st b{color:var(--gold);font-weight:400}
+.carcard .st .bad{color:#e2705f}
+.carcard .tagx{position:absolute;right:10px;top:10px;font-size:10px;color:#0a0c0d;background:var(--gold);padding:1px 6px;border-radius:2px;display:none;letter-spacing:1px}
+.carcard.sel .tagx{display:block}
+.items3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 20px}
+.icard{border:1px solid #232e34;background:rgba(255,255,255,.02);padding:12px;border-radius:3px}
+.icard b{display:block;font-size:13px;color:var(--gold);margin-bottom:5px;letter-spacing:1px}
+.icard span{font-size:11px;color:#8494a0;line-height:1.7}
+.row-end{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,20px);background:rgba(16,22,25,.96);border:1px solid var(--gold);color:var(--gold);padding:9px 18px;border-radius:3px;font-size:12.5px;letter-spacing:1px;z-index:400;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 0 24px rgba(0,0,0,.6)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* 结局 */
+.end-t{font-size:34px;font-weight:900;letter-spacing:4px;margin-bottom:6px}
+.end-sub{color:var(--dim);letter-spacing:3px;font-size:11px;margin-bottom:18px}
+.end-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.end-cell{border:1px solid var(--line);padding:10px;text-align:center;background:rgba(255,255,255,.02)}
+.end-cell b{display:block;font-family:Impact,Consolas,monospace;font-size:22px;color:#fff}
+.end-cell span{font-size:10px;color:var(--dim);letter-spacing:1px}
+.end-text{color:#9fb0b8;font-size:13px;line-height:2;border-left:2px solid var(--red);padding-left:12px;margin:14px 0 20px}
+@media(max-width:1120px){
+  .grid{grid-template-columns:1fr}
+  .player{order:2}.stage{order:1;min-height:auto}.feedwrap{height:340px}
+  .side{order:2}.screenpanel{order:3}
+}
+@media(max-width:760px){
+  .cars,.items3{grid-template-columns:1fr}
+  .carcard{min-height:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="brand"><b>公路求生<span>·</span>榜一</b><em>第7赛季</em></div>
+    <div class="prog">
+      <div class="prog-top"><span>公路尽头 <b>2070</b> km</span><span id="hKm">0 km　0%</span></div>
+      <div class="track"><i id="progFill"></i><u id="progDot"></u></div>
+    </div>
+    <div class="hday">存活 <b id="hDay">1</b> 天　|　里程 <b id="hDist">0</b> km</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <!-- 左：玩家 -->
+    <div class="side">
+      <div class="panel player">
+        <div class="p-head"><b>车主档案</b><i id="pPhase">一阶 · 新血区</i></div>
+        <div class="idcard">
+          <div class="nm"><h3 id="pName">独孤求败</h3><span class="lv" id="pLv">Lv.1</span></div>
+          <div class="car" id="pCar">报废三轮 · 初号</div>
+          <div class="rankbox"><b id="pRank">--</b><span>/ 全域存活 <em id="pAlive" style="font-style:normal">--</em> 人</span></div>
+        </div>
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-lab"><span>生命</span><b><span id="hpTxt">100</span>/<span id="hpMax">100</span></b></div>
+            <div class="bar hp"><i id="hpBar"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lab"><span>燃油</span><b><span id="fuelTxt">60</span>/<span id="fuelMax">100</span></b></div>
+            <div class="bar fuel"><i id="fuelBar"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lab"><span>弹药</span><b><span id="ammoTxt">6</span></b></div>
+            <div class="bar ammo"><i id="ammoBar"></i></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>战力</span><b id="sAtk">12</b></div>
+          <div class="stat"><span>护甲</span><b id="sArmor">0</b></div>
+          <div class="stat"><span>生存币</span><b id="sCoin">40</b></div>
+          <div class="stat"><span>斩获</span><b id="sKill">0</b></div>
+          <div class="stat"><span>积分</span><b id="sScore">0</b></div>
+          <div class="stat"><span>印记</span><b id="sMark">无</b></div>
+        </div>
+        <div class="skills">
+          <div class="skill" id="sk1"><span class="dot"></span><span>一刀 · 未觉醒（二级车主）</span></div>
+          <div class="skill" id="sk2"><span class="dot"></span><span>疾行 · 未觉醒（三级车主）</span></div>
+          <div class="skill" id="sk3"><span class="dot"></span><span>铁皮 · 未觉醒（四级车主）</span></div>
+        </div>
+        <div class="bag">
+          <div class="bag-t"><span>随身物资</span><span id="bagCount">0 / 6</span></div>
+          <div id="bagList"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="p-head"><b>全域排行榜</b><span>TOP 8</span></div>
+        <div class="ranklist" id="rankList"></div>
+      </div>
+    </div>
+
+    <!-- 中：舞台 -->
+    <div class="stage" id="stage">
+      <div class="scene">
+        <div class="sky"></div><div class="sun"></div><div class="ridge"></div>
+        <div class="road"></div><div class="fog"></div><div class="dust"></div>
+      </div>
+      <div class="stage-in" id="stageIn"></div>
+      <div class="slash" id="slash"></div>
+    </div>
+
+    <!-- 右：公屏 -->
+    <div class="panel screenpanel">
+      <div class="feedwrap">
+        <div class="feed-head"><b>系统公屏 · 全域频道</b><span class="live"><i></i>LIVE</span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 整备弹窗 -->
+<div class="mask" id="garageMask">
+  <div class="modal">
+    <div class="p-head"><b>停靠整备 · 废弃服务区</b><button class="mini" id="gClose">关闭</button></div>
+    <div class="modal-body" id="garageBody"></div>
+  </div>
+</div>
+
+<!-- 结局弹窗 -->
+<div class="mask" id="endMask">
+  <div class="modal"><div class="modal-body" id="endBody"></div></div>
+</div>
+
+<!-- 开场 -->
+<div id="intro">
+  <div class="stamp">S7 · 全域直播</div>
+  <div class="big-t">公路求生<em>榜一</em></div>
+  <div class="sub-t">ENDLESS HIGHWAY / SEASON 7</div>
+  <div class="rule">
+    一辆车，一条路，<b>2070 公里</b>。<br>
+    抵达尽头的人，登榜一。死在路上的人，只配在公屏上留一行字。<br>
+    上一世你爬了八年，最后成灰。这一世，你带着记忆回来了。
+  </div>
+  <div class="row">
+    <button class="btn primary big" id="btnStart"><b>开始新的一世</b><span>重生 · 从零开始</span></button>
+    <button class="btn" id="btnContinue" style="display:none"><b>继续征程</b><span id="contInfo">读取存档</span></button>
+  </div>
+</div>
+
+<!-- 创建车主 -->
+<div id="create" class="gone"><div class="cbox" id="createBox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   公路求生 · 榜一  /  单文件离线可运行
+   ========================================================= */
+
+/* ---------- 基础工具 ---------- */
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random() * n);
+const rint = (a, b) => a + rnd(b - a + 1);
+const pick = a => a[rnd(a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const SAVE_KEY = 'glqs_bangyi_s7_v1';
+
+/* ---------- 等级表 ---------- */
+const LEVELS = [
+  { lv:1, name:'一级车主', hp:120, atk:13, armor:0, cost:0,   need:0 },
+  { lv:2, name:'二级车主', hp:135, atk:19, armor:1, cost:70,  need:2 },
+  { lv:3, name:'三级车主', hp:175, atk:28, armor:3, cost:160, need:5 },
+  { lv:4, name:'四级车主', hp:225, atk:40, armor:5, cost:320, need:8 },
+  { lv:5, name:'五级车主', hp:300, atk:56, armor:8, cost:600, need:10 }
+];
+/* 载具池：hp/atk/armor/fuel 为相对修正，fuelFactor 为油耗系数，km 为每段里程修正 */
+const CARS = [
+  { id:'tri', name:'报废三轮 · 初号', desc:'车斗上焊了一块铁皮，链条响得像在咳嗽。你上一世就是开着它走完全程的。', hp:0, atk:0, armor:0, fuel:0, fuelFactor:1, km:0 },
+  { id:'pick', name:'改装皮卡 · 灰狗', desc:'前脸撞凹过三次，防撞梁是后焊的。车门上还有一排不属于它的弹孔。', hp:-10, atk:2, armor:3, fuel:-10, fuelFactor:1.15, km:0 },
+  { id:'truck', name:'六轮货车 · 坟场', desc:'车厢上还留着运尸体的编号。跑不快，但没人愿意正面撞它。', hp:30, atk:0, armor:1, fuel:30, fuelFactor:1.2, km:-4 },
+  { id:'jeep', name:'军用吉普 · 断齿', desc:'挡风玻璃上有个弹孔，正好在副驾那一侧。没人坐那里。', hp:-5, atk:5, armor:1, fuel:0, fuelFactor:1.05, km:4 },
+  { id:'bus', name:'校车 · 铁棺材', desc:'座椅全拆了，两侧焊上两层钢板。窗上还贴着褪色的“小心儿童”。', hp:60, atk:-2, armor:4, fuel:20, fuelFactor:1.35, km:-8 },
+  { id:'moto', name:'摩托 · 纸片', desc:'没有车斗，物资全绑在后座上。它快得像一句谎话，也脆得像一句谎话。', hp:-25, atk:3, armor:-1, fuel:-20, fuelFactor:0.7, km:10 }
+];
+
+/* 初始物资池 */
+const ITEMS_POOL = [
+  { id:'med', name:'急救包', desc:'使用后恢复 50 点生命', kind:'heal', val:50 },
+  { id:'oil', name:'备用油桶', desc:'使用后补充 40 点燃油', kind:'fuel', val:40 },
+  { id:'smoke', name:'烟雾弹', desc:'战斗中必定脱离，平时无法使用', kind:'escape' },
+  { id:'ammo', name:'钢芯弹药', desc:'使用后获得 8 发弹药', kind:'ammo', val:8 },
+  { id:'stone', name:'黑石碎片', desc:'使用后战力永久 +7', kind:'atk', val:7 },
+  { id:'plate', name:'装甲板', desc:'使用后护甲永久 +3', kind:'armor', val:3 },
+  { id:'tool', name:'修车工具', desc:'使用后恢复 30 生命、补充 10 燃油', kind:'mixed', val:0 }
+];
+
+/* ---------- NPC ---------- */
+const NPC_SEED = [
+  { name:'孤鹰九号', score:300 },
+  { name:'战狼零零九', score:280 },
+  { name:'服役少爷', score:255 },
+  { name:'灶台小王子', score:235 },
+  { name:'半挂刀客', score:210 },
+  { name:'乌鸦', score:190 },
+  { name:'老K', score:170 },
+  { name:'红袖', score:150 },
+  { name:'苏美女', score:120 },
+  { name:'张保安', score:40 },
+  { name:'豆腐西施', score:95 },
+  { name:'三蹦子老王', score:70 }
+];
+
+/* ---------- 世界状态 ---------- */
+let G = null;
+let LOCKED = true;
+let feedEl, stageEl;
+
+function defaultState(){
+  return {
+    name:'独孤求败',
+    car: CARS[0],
+    items: [],
+    hp:120, maxHp:120, atk:13, armor:0, bonusAtk:0, bonusArmor:0, bonusHp:0,
+    fuel:60, maxFuel:100,
+    ammo:8, coin:40,
+    level:1, kills:0, distance:0, steps:0, day:1,
+    mark:false, markTimer:0,
+    score:0, rank:99,
+    fore:false, foreCd:0,
+    phase:1, merge:false, dragon:false, finaled:false,
+    firstBlood:false, nightMarket:false, ended:false,
+    npcs: NPC_SEED.map(n => ({ name:n.name, score:n.score, alive:true })),
+    lastEvent:''
+  };
+}
+
+/* =========================================================
+   公屏
+   ========================================================= */
+let _q = [], _busy = false;
+
+function say(text, cls = 'sys', typed = false){
+  return new Promise(res => { _q.push({ text, cls, typed, res }); pump(); });
+}
+
+function pump(){
+  if (_busy || !_q.length) return;
+  _busy = true;
+  const m = _q.shift();
+  const el = document.createElement('div');
+  el.className = 'msg ' + m.cls;
+  feedEl.appendChild(el);
+
+  const done = () => {
+    _busy = false;
+    if (m.res) m.res();
+    setTimeout(pump, 70);
+  };
+
+  if (!m.typed){
+    el.textContent = m.text;
+    scrollFeed();
+    setTimeout(done, 40);
+  } else {
+    let i = 0;
+    const t = setInterval(() => {
+      el.textContent = m.text.slice(0, ++i);
+      scrollFeed();
+      if (i >= m.text.length){ clearInterval(t); setTimeout(done, 150); }
+    }, 22);
+  }
+  scrollFeed();
+}
+
+function scrollFeed(){
+  if (!feedEl) return;
+  feedEl.scrollTop = feedEl.scrollHeight;
+  while (feedEl.children.length > 120) feedEl.removeChild(feedEl.firstChild);
+}
+
+/* 随机世界播报 */
+const BROADCAST_DEAD = [
+  '幸存者 {n} 已被公路吞没，尸体挂在护栏上。',
+  '幸存者 {n} 的载具在 {k} 公里处报废，本人失联。',
+  '幸存者 {n} 死于灵潮，排名清零。',
+  '幸存者 {n} 抢油失败，被对方钉在车门上。',
+  '{n} 已陨落。系统回收其全部物资，重新投放。'
+];
+const BROADCAST_LOOT = [
+  '幸存者 {n} 开启白银箱，获得：{i}',
+  '幸存者 {n} 在废弃加油站捡到 {i}',
+  '{n} 私吞了一整箱军用罐头，正在被围堵。',
+  '幸存者 {n} 从尸体上扒下 {i}，笑着走了。'
+];
+const BROADCAST_KILL = [
+  '幸存者 {n} 击杀 {m}，积分 +{x}。',
+  '{m} 当街挑衅 {n}，被一刀斩首，头颅滚出十米。',
+  '幸存者 {n} 清算仇家 {m}，全程没有一句话。'
+];
+const BROADCAST_CHAT = [
+  '{n}：谁有多余的柴油？我用黑石换，诚心。',
+  '{n}：别往东边开，那边有一整片灵体。',
+  '{n}：榜一那个姓独孤的，是不是杀疯了？',
+  '{n}：求救！我被三辆车围住了，谁拉我一把——',
+  '{n}：这破路根本没有尽头，别信系统。',
+  '{n}：我出 200 币买一条活路，谁能带我一程。'
+];
+const ITEMS = ['柴油 20L','压缩饼干 3 包','9mm 子弹 12 发','军用止血带','黑石碎片','改装钢板','半箱矿泉水','一沓生存币'];
+
+function bcast(tpl, map){
+  let s = tpl;
+  for (const k in map) s = s.split('{' + k + '}').join(map[k]);
+  return s;
+}
+
+function aliveNpcs(){ return G.npcs.filter(n => n.alive); }
+function npcName(){ const a = aliveNpcs(); return a.length ? pick(a).name : '某个无名者'; }
+function killNpc(name){
+  const n = G.npcs.find(x => x.name === name);
+  if (n){ n.alive = false; updateScore(); renderRank(); }
+}
+
+/* 每次前进的世界跳动 */
+function tickWorld(){
+  // NPC 积分增长
+  aliveNpcs().forEach(n => { n.score += rint(14, 46) + Math.floor(G.distance / 90); });
+  // 随机死亡
+  if (Math.random() < 0.34){
+    const a = aliveNpcs().filter(n => !n.noDie);
+    if (a.length > 3 && Math.random() < 0.5){
+      const dead = pick(a);
+      dead.alive = false;
+      say(bcast(pick(BROADCAST_DEAD), { n: dead.name, k: rint(60, 1600), x: '' }), 'dead');
+    }
+  }
+  // 常规播报
+  const roll = Math.random();
+  if (roll < 0.34) say(bcast(pick(BROADCAST_LOOT), { n: npcName(), i: pick(ITEMS) }), 'sys');
+  else if (roll < 0.6) say(bcast(pick(BROADCAST_CHAT), { n: npcName() }), 'chat');
+      else if (roll < 0.72){
+    const k = npcName(); let v = npcName(); let guard = 0;
+    while (v === k && guard++ < 6) v = npcName();
+    say(bcast(pick(BROADCAST_KILL), { n: k, m: v, x: rint(20, 90) }), 'sys');
+  }
+
+  updateScore();
+}
+
+function updateScore(){
+  G.score = G.kills * 55 + Math.floor(G.distance / 2) + G.level * 120;
+  const before = G.rank;
+  const better = aliveNpcs().filter(n => n.score > G.score).length;
+  G.rank = better + 1;
+  if (before !== G.rank && G.rank === 1 && before !== 99){
+    say('『榜一易主』' + G.name + ' 登顶全域第一！', 'headline');
+  }
+}
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function renderAll(){ renderStats(); renderRank(); renderProgress(); renderBag(); }
+
+function renderBag(){
+  const box = $('#bagList');
+  if (!box || !G) return;
+  const its = G.items || [];
+  $('#bagCount').textContent = its.length + ' / 6';
+  if (!its.length){ box.innerHTML = '<div class="item empty">背包空了。去路上捡。</div>'; return; }
+  box.innerHTML = its.map((it, i) => `
+    <div class="item" data-i="${i}">
+      <div><div class="nm2">${it.name}</div><div class="ds">${it.desc}</div></div>
+    </div>`).join('');
+  box.querySelectorAll('.item').forEach(el => {
+    el.onclick = () => useItem(+el.dataset.i);
+  });
+}
+
+function toast(t){
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = t;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), 1700);
+}
+
+function useItem(i){
+  if (!G || G.ended) return;
+  const it = (G.items || [])[i];
+  if (!it) return;
+  if (it.kind === 'escape'){
+    if (G.fight){
+      G.items.splice(i, 1);
+      say(G.name + ' 拉响烟雾弹，脱离战场。', 'me');
+      result('<p>浓烟在车厢里炸开。你借着白雾倒车，把那辆车甩在后面。</p><p class="up">已脱离战斗</p>');
+      renderAll();
+    } else {
+      toast('烟雾弹只能在战斗中使用');
+    }
+    return;
+  }
+  if (it.kind === 'heal'){ heal(it.val); toast(it.name + '：生命 +' + it.val); }
+  else if (it.kind === 'fuel'){ gainFuel(it.val); toast(it.name + '：燃油 +' + it.val); }
+  else if (it.kind === 'ammo'){ G.ammo = Math.min(30, G.ammo + it.val); toast(it.name + '：弹药 +' + it.val); }
+  else if (it.kind === 'atk'){ addAtk(it.val); toast(it.name + '：战力 +' + it.val); }
+  else if (it.kind === 'armor'){ G.armor += it.val; G.bonusArmor = (G.bonusArmor || 0) + it.val; toast(it.name + '：护甲 +' + it.val); }
+  else if (it.kind === 'mixed'){ heal(30); gainFuel(10); toast(it.name + '：生命 +30　燃油 +10'); }
+  G.items.splice(i, 1);
+  renderAll();
+  if (G.fight) renderFight();
+  save();
+}
+
+function renderStats(){
+  if (!G) return;
+  $('#pName').textContent = G.name || '独孤求败';
+  $('#pLv').textContent = 'Lv.' + G.level;
+  $('#pCar').textContent = (G.car ? G.car.name : '报废三轮 · 初号');
+  $('#pRank').textContent = G.rank >= 90 ? '--' : '#' + G.rank;
+  $('#pAlive').textContent = aliveNpcs().length + 1;
+  $('#pPhase').textContent = G.phase === 1 ? '一阶 · 新血区' : G.phase === 2 ? '二阶 · 合区' : '三阶 · 龙域';
+  $('#hpTxt').textContent = Math.max(0, Math.round(G.hp));
+  $('#hpMax').textContent = G.maxHp;
+  $('#hpBar').style.width = clamp(G.hp / G.maxHp * 100, 0, 100) + '%';
+  $('#fuelTxt').textContent = Math.round(G.fuel);
+  $('#fuelMax').textContent = G.maxFuel;
+  $('#fuelBar').style.width = clamp(G.fuel / G.maxFuel * 100, 0, 100) + '%';
+  $('#ammoTxt').textContent = G.ammo;
+  $('#ammoBar').style.width = clamp(G.ammo / 30 * 100, 0, 100) + '%';
+  $('#sAtk').textContent = G.atk;
+  $('#sArmor').textContent = G.armor;
+  $('#sCoin').textContent = G.coin;
+  $('#sKill').textContent = G.kills;
+  $('#sScore').textContent = G.score;
+  $('#sMark').textContent = G.mark ? '七七追杀' : '无';
+  $('#sMark').style.color = G.mark ? '#e23c3c' : '';
+
+  const sk = [
+    ['#sk1', G.level >= 2, '一刀 · 已觉醒（战斗中可用）'],
+    ['#sk2', G.level >= 3, '疾行 · 已觉醒（逃亡必成 / 省油）'],
+    ['#sk3', G.level >= 4, '铁皮 · 已觉醒（护甲 +3）']
+  ];
+  sk.forEach(([sel, on, txt]) => {
+    const el = document.querySelector(sel);
+    el.classList.toggle('on', on);
+    el.querySelector('span:last-child').textContent = on ? txt : txt.replace('已觉醒','未觉醒').replace(/（.*?）/,'');
+  });
+  // 修正未觉醒文案
+  if (G.level < 2) $('#sk1 span:last-child').textContent = '一刀 · 未觉醒（二级车主）';
+  if (G.level < 3) $('#sk2 span:last-child').textContent = '疾行 · 未觉醒（三级车主）';
+  if (G.level < 4) $('#sk3 span:last-child').textContent = '铁皮 · 未觉醒（四级车主）';
+
+  $('#hDay').textContent = G.day;
+  $('#hDist').textContent = Math.floor(G.distance);
+}
+
+function renderRank(){
+  if (!G) return;
+  const list = [{ name:G.name || '独孤求败', score:G.score, me:true }]
+    .concat(aliveNpcs().map(n => ({ name:n.name, score:n.score })))
+    .sort((a, b) => b.score - a.score);
+  const box = $('#rankList');
+  box.innerHTML = list.slice(0, 8).map((p, i) => `
+    <div class="rk ${p.me ? 'me' : ''} ${i === 0 ? 'top' : ''}">
+      <span class="no">${String(i + 1).padStart(2,'0')}</span>
+      <span class="nmx">${p.name}</span>
+      <span class="sc">${p.score}</span>
+    </div>`).join('');
+}
+
+function renderProgress(){
+  if (!G) return;
+  const p = clamp(G.distance / 2070 * 100, 0, 100);
+  $('#progFill').style.width = p + '%';
+  $('#progDot').style.left = p + '%';
+  $('#hKm').textContent = Math.floor(G.distance) + ' km　' + Math.round(p) + '%';
+}
+
+/* =========================================================
+   存档
+   ========================================================= */
+function save(){
+  try{
+    const o = JSON.parse(JSON.stringify(G));
+    o.savedAt = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(o));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+
+/* =========================================================
+   舞台：空闲
+   ========================================================= */
+function toIdle(){
+  if (G.ended) return;
+  LOCKED = false;
+  G.fight = null;
+  const left = Math.max(0, 2070 - Math.floor(G.distance));
+  stageEl.innerHTML = `
+    <div class="stage-in">
+      <div class="idle-tag">公路 <em>NO.${String(G.steps + 1).padStart(3,'0')}</em> 　·　 ${G.phase === 1 ? '新血区' : G.phase === 2 ? '合区 · 强者涌入' : '龙域 · 天光压顶'}</div>
+      <div class="odo">距离公路尽头还有 <b>${left}</b> km</div>
+      <h2 class="stage-h">${idleTitle()}</h2>
+      <p class="stage-p">${idleDesc()}</p>
+      <div class="row">
+        <button class="btn primary big" id="btnDrive"><b>踩下油门</b><span>前进 · 未知事件</span></button>
+        <button class="btn" id="btnFore"><b>前世记忆</b><span>${G.fore ? '已锁定下一处物资' : G.foreCd > 0 ? '冷却 ' + G.foreCd + ' 段' : '预知前方 · 必得物资'}</span></button>
+        <button class="btn" id="btnGarage"><b>停靠整备</b><span>加油 · 修车 · 升级</span></button>
+      </div>
+      <div class="hr"></div>
+      <p class="stage-p" style="font-size:12px;color:#647077">
+        当前战力 <b style="color:#e8b45a">${G.atk}</b>　护甲 <b style="color:#e8b45a">${G.armor}</b>　弹药 <b style="color:#e8b45a">${G.ammo}</b>　生存币 <b style="color:#e8b45a">${G.coin}</b>
+      </p>
+    </div>`;
+  $('#btnDrive').onclick = drive;
+  $('#btnFore').onclick = useFore;
+  $('#btnGarage').onclick = openGarage;
+  renderAll();
+  save();
+}
+
+function idleTitle(){
+  const t = [
+    '引擎在响，公路在等。',
+    '前面有光，不是出口，是别人的车灯。',
+    '风里有铁锈味。',
+    '路面很干净，干净得不像刚死过人。',
+    '后视镜里没人跟上来。暂时。',
+    '这条路不问你为什么活着。'
+  ];
+  return pick(t);
+}
+function idleDesc(){
+  if (G.phase === 3) return '龙域的天空低得像一块铁板。远处有东西在云层里翻身，一次比一次近。';
+  if (G.phase === 2) return '合区之后，路上多了很多陌生的车。他们看你的眼神，像在看一箱会动的物资。';
+  return '公路两侧堆着翻倒的车和烧黑的路牌。你不是第一个上路的人，也不会是最后一个。';
+}
+
+/* 前世记忆 */
+function useFore(){
+  if (G.foreCd > 0 || G.fore){ return; }
+  G.fore = true;
+  say(G.name + '：上一世，这个弯道后面埋着一只白银箱。我记得位置。', 'me');
+  say('『先知』已锁定：下一次前进必定遇见物资点。', 'sys');
+  toIdle();
+}
+
+/* =========================================================
+   前进
+   ========================================================= */
+function drive(){
+  if (LOCKED || G.ended) return;
+  if (G.fuel < 5){
+    stageEl.innerHTML = `<div class="stage-in"><div class="evt">
+      <div class="evt-top"><span class="tag pvp">抛锚</span><span>${Math.floor(G.distance)} km</span></div>
+      <h2>油箱见底</h2>
+      <p class="evt-text">发动机咳了两声，熄了。公路一下子安静下来，安静到你能听见远处有东西在拖着铁皮走。</p>
+      <div class="choices">
+        <button class="btn" id="buyFuel"><b>拆车上的备用油桶</b><span>花 12 生存币，加 15 燃油</span></button>
+        <button class="btn" id="siphon"><b>去翻路边的废车油箱</b><span>免费 · 可能被埋伏</span></button>
+      </div></div></div>`;
+    $('#buyFuel').onclick = () => {
+      if (G.coin < 12){ result('<p class="down">生存币不够。你连买油的资格都没有。</p>'); return; }
+      G.coin -= 12; G.fuel = Math.min(G.maxFuel, G.fuel + 15);
+      result('<p>你把备用油桶倒进油箱，<b>燃油 +15</b>，<b>生存币 -12</b>。</p>');
+    };
+    $('#siphon').onclick = () => {
+      if (Math.random() < 0.55){
+        G.fuel = Math.min(G.maxFuel, G.fuel + 18);
+        hurt(8);
+        result('<p>你从三辆废车里凑出小半桶柴油，<b>燃油 +18</b>。转身时后颈被划了一道——<b>生命 -8</b>。</p>');
+      } else {
+        combat({
+          name:'守油的拾荒者', hp:45, atk:8, desc:'他趴在车底，手里攥着一根撬棍。',
+          reward:{ coin:22 }, onWin: () => result('<p>撬棍掉在地上。你从他身上摸出 <b>22 生存币</b>，顺便抽干了他那辆车的油。<b>燃油 +20</b>。</p>')
+        });
+        G.fuel = Math.min(G.maxFuel, G.fuel + 20);
+      }
+    };
+    return;
+  }
+
+  LOCKED = true;
+  const car = G.car || CARS[0];
+  const cost = Math.max(3, Math.round((5 + rnd(4)) * car.fuelFactor) - (G.level >= 3 ? 1 : 0));
+  G.fuel = Math.max(0, G.fuel - cost);
+  G.steps++;
+  G.day = 1 + Math.floor(G.steps / 2);
+  G.distance += Math.max(20, rint(38, 68) + car.km);
+  if (G.foreCd > 0) G.foreCd--;
+
+  tickWorld();
+  renderAll();
+
+  if (G.distance >= 2070 && !G.finaled){ setTimeout(finalBattle, 400); return; }
+  if (!G.merge && G.distance >= 700){ G.merge = true; setTimeout(evMerge, 400); return; }
+  if (!G.dragon && G.distance >= 1400){ G.dragon = true; setTimeout(evDragon, 400); return; }
+
+  if (G.mark){
+    G.markTimer++;
+    if (G.markTimer % 3 === 0){ setTimeout(evHunter, 400); return; }
+  }
+  setTimeout(() => {
+    if (G.fore){ G.fore = false; evForeBox(); return; }
+    pickEvent();
+  }, 400);
+}
+
+/* =========================================================
+   事件渲染
+   ========================================================= */
+function renderEvent(ev){
+  LOCKED = false;
+  stageEl.innerHTML = `
+    <div class="stage-in"><div class="evt">
+      <div class="evt-top"><span class="tag ${ev.tagClass || 'opp'}">${ev.tag}</span><span>${Math.floor(G.distance)} km　·　第 ${G.day} 天</span></div>
+      <h2>${ev.title}</h2>
+      <p class="evt-text">${ev.text}</p>
+      <div class="choices">
+        ${ev.choices.map((c, i) => `<button class="btn ${c.cls || ''}" data-i="${i}"><b>${c.label}</b>${c.hint ? `<span>${c.hint}</span>` : ''}</button>`).join('')}
+      </div>
+    </div></div>`;
+  stageEl.querySelectorAll('.choices .btn').forEach(btn => {
+    btn.onclick = () => {
+      if (LOCKED) return;
+      LOCKED = true;
+      stageEl.querySelectorAll('.choices .btn').forEach(x => x.disabled = true);
+      ev.choices[+btn.dataset.i].do();
+    };
+  });
+  renderAll();
+}
+
+function result(html, opts){
+  opts = opts || {};
+  G.fight = null;
+  stageEl.innerHTML = `
+    <div class="stage-in"><div class="evt result">
+      ${opts.title ? `<h2>${opts.title}</h2>` : ''}
+      <div class="res-body">${html}</div>
+      <button class="btn primary" id="go">${opts.btn || '继续上路 →'}</button>
+    </div></div>`;
+  $('#go').onclick = toIdle;
+  renderAll();
+  save();
+}
+
+function hurt(n){
+  G.hp = Math.max(0, G.hp - n);
+  renderStats();
+  if (G.hp <= 0) die('失血过多');
+}
+
+function addAtk(n){
+  G.bonusAtk = (G.bonusAtk || 0) + n;
+  G.atk = LEVELS[G.level - 1].atk + (G.car ? G.car.atk : 0) + (G.bonusAtk || 0);
+}
+function addHpMax(n){
+  G.bonusHp = (G.bonusHp || 0) + n;
+  G.maxHp = LEVELS[G.level - 1].hp + (G.car ? G.car.hp : 0) + (G.bonusHp || 0);
+}
+function gainCoin(n){ G.coin += n; }
+function gainFuel(n){ G.fuel = Math.min(G.maxFuel, G.fuel + n); }
+function heal(n){ G.hp = Math.min(G.maxHp, G.hp + n); }
+
+/* =========================================================
+   战斗
+   ========================================================= */
+function combat(e){
+  if (!e.maxHp) e.maxHp = e.hp;
+  G.fight = { e, log: ['<span class="warnx">—— 遭遇：' + e.name + ' ——</span>'], cd: 0, turn: 1 };
+  renderFight();
+}
+
+function renderFight(){
+  const f = G.fight; if (!f) return;
+  const e = f.e;
+  const pct = clamp(e.hp / e.maxHp * 100, 0, 100);
+  stageEl.innerHTML = `
+    <div class="stage-in"><div class="evt">
+      <div class="evt-top"><span class="tag mon">遭遇战</span><span>${Math.floor(G.distance)} km</span></div>
+      <div class="fight-head">
+        <div class="enemy">
+          <h2>${e.name}</h2>
+          <div class="sub">${e.desc || ''}　·　战力 ${e.atk}</div>
+          <div class="ebar">
+            <div class="bar-lab"><span>敌方状态</span><b>${Math.max(0, Math.round(e.hp))} / ${e.maxHp}</b></div>
+            <div class="bar"><i id="eBar" style="width:${pct}%;background:linear-gradient(90deg,#4a1a5e,#a98bff)"></i></div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="bar-lab" style="justify-content:flex-end;gap:10px"><span>你的生命</span><b>${Math.round(G.hp)} / ${G.maxHp}</b></div>
+          <div class="bar hp" style="width:180px"><i style="width:${clamp(G.hp / G.maxHp * 100,0,100)}%"></i></div>
+          <div class="sub" style="margin-top:6px;font-size:11px;color:#6c7d86">弹药 ${G.ammo}　护甲 ${G.armor}</div>
+        </div>
+      </div>
+      <div class="flog" id="flog">${f.log.map(l => `<div>${l}</div>`).join('')}</div>
+      <div class="choices" style="grid-template-columns:1fr 1fr">
+        <button class="btn ${G.ammo > 0 ? '' : 'ghost'}" id="bShoot" ${G.ammo > 0 ? '' : 'disabled'}><b>开枪</b><span>${G.ammo > 0 ? '消耗 1 发 · 高伤害' : '没有弹药了'}</span></button>
+        <button class="btn" id="bMelee"><b>近身一刀</b><span>不耗弹 · 会被反伤</span></button>
+        <button class="btn gold" id="bYidao" ${G.level >= 2 && f.cd <= 0 ? '' : 'disabled'}><b>一刀</b><span>${G.level < 2 ? '二级车主解锁' : f.cd > 0 ? '冷却 ' + f.cd + ' 回合' : '觉醒技 · 三倍伤害'}</span></button>
+        <button class="btn ghost" id="bFlee"><b>弃车撤退</b><span>${G.level >= 3 ? '疾行 · 必定成功' : '损失燃油 · 可能失败'}</span></button>
+      </div>
+      <p class="stage-p" style="font-size:11px;color:#5f6d75;margin-top:12px">背包里的急救包、烟雾弹可以随时点开用，不消耗回合。</p>
+    </div></div>`;
+  $('#bShoot').onclick = () => act('shoot');
+  $('#bMelee').onclick = () => act('melee');
+  $('#bYidao').onclick = () => act('yidao');
+  $('#bFlee').onclick = () => act('flee');
+  const lg = $('#flog'); lg.scrollTop = lg.scrollHeight;
+}
+
+function act(kind){
+  const f = G.fight; if (!f) return;
+  const e = f.e;
+
+  if (kind === 'flee'){
+    const ok = G.level >= 3 || Math.random() < 0.5;
+    G.fuel = Math.max(0, G.fuel - 8);
+    if (ok){
+      say(G.name + '：不值得。车轮一转，命就还在。', 'me');
+      result('<p>你把油门踩到底，甩开了 <b>' + e.name + '</b>。<b>燃油 -8</b>，人还在。</p>');
+    } else {
+      const d = Math.max(2, Math.round(e.atk * 0.8) - G.armor);
+      G.hp = Math.max(0, G.hp - d);
+      f.log.push('<span class="dmg">撤退失败！' + e.name + ' 从侧面撞上来，你掉了 ' + d + ' 点生命。</span>');
+      renderFight();
+      if (G.hp <= 0) die('撤退时被追上');
+    }
+    return;
+  }
+
+  let dmg = 0, label = '';
+  if (kind === 'shoot'){
+    if (G.ammo <= 0) return;
+    G.ammo--;
+    dmg = Math.round(G.atk * 1.55 + rint(0, 8));
+    label = '你抬枪就打';
+  } else if (kind === 'melee'){
+    dmg = Math.round(G.atk * 0.95 + rint(0, 6));
+    label = '你贴身递刀';
+  } else if (kind === 'yidao'){
+    dmg = Math.round(G.atk * 2.7 + rint(0, 12));
+    label = '一刀落下';
+    f.cd = 3;
+  }
+
+  const crit = Math.random() < 0.18;
+  if (crit) dmg = Math.round(dmg * 1.6);
+  e.hp -= dmg;
+  f.log.push('<span class="good">' + label + '，' + (crit ? '【暴击】' : '') + '造成 ' + dmg + ' 点伤害。</span>');
+  flashSlash();
+
+  if (e.hp <= 0){
+    f.log.push('<span class="warnx">' + e.name + ' 倒下了。</span>');
+    renderFight();
+    setTimeout(() => winFight(), 500);
+    return;
+  }
+
+  // 敌方反击
+  let ed = Math.max(1, Math.round((e.atk + rint(-2, 2)) * 0.85) - G.armor);
+  G.hp = Math.max(0, G.hp - ed);
+  f.log.push('<span class="dmg">' + e.name + ' 反扑，你受到 ' + ed + ' 点伤害。</span>');
+  if (f.cd > 0) f.cd--;
+  f.turn++;
+  renderFight();
+  if (G.hp <= 0){ die('死在 ' + e.name + ' 手里'); return; }
+}
+
+function flashSlash(){
+  const s = $('#slash');
+  s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
+}
+
+function winFight(){
+  const e = G.fight.e;
+  G.fight = null;
+  G.kills++;
+  const c = (e.reward && e.reward.coin) || rint(18, 40);
+  G.coin += c;
+  updateScore();
+  renderAll();
+  say(G.name + ' 斩杀 ' + e.name + '，积分 +' + Math.round(c / 2) + '。', 'rank');
+  if (G.kills === 1 && !G.firstBlood){
+    G.firstBlood = true;
+    say('『全域首杀』' + G.name + ' 完成本区首杀，震动公屏！', 'headline');
+  }
+  if (e.onWin) e.onWin();
+  else result('<p><b>' + e.name + '</b> 倒在你的车前。</p><p class="up">生存币 +' + c + '　斩获 +1</p>');
+}
+
+/* =========================================================
+   事件池
+   ========================================================= */
+function pickEvent(){
+  const p = G.phase;
+  let pool = [];
+  if (p === 1) pool = [evSilver, evSu, evGas, evDogs, evIron, evLaok, evBoy, evMarket, evGhost, evFake, evWreck];
+  else if (p === 2) pool = [evSilver, evGas, evHunt, evNightMarket, evAuction, evSu2, evLaok, evGhost, evFake, evDogs];
+  else pool = [evDragonScout, evGate, evHunt, evNightMarket, evSilver, evGas, evGhost, evAuction];
+
+  if (p === 1 && G.steps === 1){ return evStart(); }
+
+  let fns = pool.filter(f => f.id !== G.lastEvent);
+  if (!fns.length) fns = pool;
+  const f = pick(fns);
+  G.lastEvent = f.id;
+  f();
+}
+
+/* ----- 开局：张保安 ----- */
+function evStart(){
+  G.lastEvent = 'start';
+  renderEvent({
+    tag: '开局', tagClass: 'pvp',
+    title: '黄牌货车横在路中央',
+    text: '你的三轮车刚上路不到三公里，一辆黄牌货车就横在了路心。\n\n一个剃着平头的男人跳下来，手里掂着一根铁棍，绕着你的车走了一圈。\n\n<i>“新人？车不错。人下车，车留下。”</i>\n\n上一世，你在这里把车给了他，然后走了整整八年。这一世，你记得他叫什么——张保安。',
+    choices: [
+      {
+        label: '一刀斩了他', cls: 'primary', hint: '首杀 · 全场播报 · 但会被人记住',
+        do: () => combat({
+          name: '张保安', hp: 58, atk: 9, desc: '前世抢了你车的人。',
+          reward: { coin: 45 },
+          onWin: () => { killNpc('张保安'); result('<p>铁棍掉在地上，声音很轻。</p><p>你把他拖到护栏边，抽走了他车上的油和钱。</p><p class="up">生存币 +45　燃油 +12　斩获 +1</p>'); }
+        })
+      },
+      {
+        label: '踩油门撞过去', hint: '耗油 · 可能翻车',
+        do: () => {
+          G.fuel = Math.max(0, G.fuel - 10);
+          if (Math.random() < 0.6){
+            gainCoin(20);
+            result('<p>三轮车撞开他的腿，货车歪到一边。你冲了过去，后视镜里他在骂。</p><p class="up">生存币 +20　燃油 -10</p>');
+          } else {
+            hurt(16);
+            result('<p>角度不对。你撞上货车尾部，额头磕在方向盘上，血糊了半张脸。</p><p class="down">生命 -16　燃油 -10</p>');
+          }
+        }
+      },
+      {
+        label: '倒车，绕路', hint: '安全，但会多烧一段油',
+        do: () => {
+          G.fuel = Math.max(0, G.fuel - 14);
+          result('<p>你挂了倒挡，从路肩绕过去。张保安在后面喊了句什么，被风撕碎了。</p><p>你不急。这条路很长，长到足够你把每个人都等死。</p><p class="down">燃油 -14</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 白银箱 ----- */
+evSilver.id = 'silver';
+function evSilver(){
+  renderEvent({
+    tag: '物资', tagClass: 'loot',
+    title: '路肩下的白银箱',
+    text: '一块塌陷的路肩下面，露出一角银白色的金属箱。箱体上印着系统的编号，锁扣已经锈住了。\n\n这种箱子前世开过太多次。九成是救命的东西，一成是别人留下的“礼物”。',
+    choices: [
+      {
+        label: '直接撬开', hint: '可能得物资，也可能触发陷阱',
+        do: () => {
+          const r = Math.random();
+          if (r < 0.62){
+            const c = rint(30, 70);
+            gainCoin(c);
+            const extra = Math.random() < 0.5 ? '燃油 +15' : '弹药 +3';
+            if (extra.indexOf('燃油') >= 0) gainFuel(15); else G.ammo = Math.min(30, G.ammo + 3);
+            result('<p>锁扣崩开。里面是三包压缩饼干、一小桶柴油，还有一沓皱巴巴的生存币。</p><p class="up">生存币 +' + c + '　' + extra + '</p>');
+          } else if (r < 0.85){
+            hurt(18);
+            result('<p>箱盖弹开的瞬间，一根钢丝崩了出来，抽在你手背上。</p><p>箱子里是空的。有人早就取走了东西，只留下这个。</p><p class="down">生命 -18</p>');
+          } else {
+            combat({
+              name: '箱底的寄生体', hp: 62, atk: 11, desc: '一团湿滑的东西从箱子里爬出来。',
+              reward: { coin: 55 },
+              onWin: () => result('<p>你踩着它，把箱子翻了个底朝天。底下压着一块<b>改装钢板</b>。</p><p class="up">生存币 +55　护甲 +2</p>', {})
+            });
+            G.armor += 2; G.bonusArmor = (G.bonusArmor || 0) + 2;
+          }
+        }
+      },
+      {
+        label: '先用铁棍敲三下', hint: '稳妥 · 物资略少',
+        do: () => {
+          const c = rint(18, 40);
+          gainCoin(c); gainFuel(10);
+          result('<p>第三下敲出了一个空响。你从侧面撬开，避开了正面的机关。</p><p>东西不多，但都是干净的。</p><p class="up">生存币 +' + c + '　燃油 +10</p>');
+        }
+      },
+      { label: '不碰，继续赶路', hint: '公路上的箱子，十有八九是饵', do: () => result('<p>你看了那个箱子两秒，踩下油门。</p><p>后视镜里，箱盖自己动了一下。</p>') }
+    ]
+  });
+}
+
+/* 先知物资箱 */
+function evForeBox(){
+  G.lastEvent = 'forebox';
+  renderEvent({
+    tag: '先知', tagClass: 'loot',
+    title: '你记得这个弯道',
+    text: '上一世，你在这个弯道停了整整两天，因为前面堵着一具巨大的 carcass。\n\n那时候你不知道，弯道内侧的土坡下埋着一只<b>黄金箱</b>。有个五级车主从里面开出了一整箱军用燃油和一把枪。\n\n这一世，你先到了。',
+    choices: [
+      {
+        label: '挖出来', hint: '前世记忆 · 必定丰厚',
+        do: () => {
+          const c = rint(80, 130);
+          gainCoin(c); gainFuel(30); G.ammo = Math.min(30, G.ammo + 6);
+          addAtk(4);
+          say(G.name + ' 开启黄金箱，全域频道短暂安静了三秒。', 'headline');
+          result('<p>土坡下确实有一只黄金箱。锁扣是新的，说明还没人碰过。</p><p>军用燃油、一盒子弹、一把保养得很好的短刀。</p><p class="up">生存币 +' + c + '　燃油 +30　弹药 +6　战力 +4</p>');
+        }
+      },
+      {
+        label: '只取油和子弹，箱子留给后来人', hint: '少拿一点，少一份追杀',
+        do: () => {
+          gainFuel(25); G.ammo = Math.min(30, G.ammo + 4);
+          result('<p>你把箱子里最重、最显眼的东西留下，只拿走油和子弹，重新把土盖上。</p><p>公路上的规矩：太贪的人，活不过第三个区。</p><p class="up">燃油 +25　弹药 +4</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 苏美女 ----- */
+evSu.id = 'su';
+function evSu(){
+  renderEvent({
+    tag: '幸存者', tagClass: 'opp',
+    title: '一个抱着包的女人拦在路心',
+    text: '她穿着一件已经看不出颜色的风衣，脸上抹了灰，但妆还在。\n\n她拍着你的车窗，声音发抖：\n\n<i>“大哥，带我一程吧，就一段路。我一个女的，真的走不动了……你忍心吗？”</i>\n\n前世你带过她。三天后，她把你最后一桶油给了别人，还说了一句“他那么强，少一点不会死”。',
+    choices: [
+      {
+        label: '让她上车', hint: '她会记住你的善良，然后利用它',
+        do: () => {
+          G.fuel = Math.max(0, G.fuel - 12);
+          gainCoin(-10);
+          say('苏美女 在公屏上发了一条：谢谢独孤大哥，好人一生平安。', 'chat');
+          result('<p>她上车后第一件事，是翻你的储物箱。</p><p>“我就看看。”她说。</p><p>第二天早上，你少了一桶油和十枚生存币，她说是“路上掉的”。</p><p class="down">燃油 -12　生存币 -10</p>');
+        }
+      },
+      {
+        label: '开窗，报个价', hint: '交易 · 拿她的物资换一段路',
+        do: () => {
+          if (Math.random() < 0.7){
+            gainCoin(35);
+            result('<p>“三十枚。先付。”</p><p>她骂了你一句，还是把钱塞了进来。你带了她十公里，在下一个岔口把她放下。</p><p>她下车时回头看你，眼神很复杂。</p><p class="up">生存币 +35</p>');
+          } else {
+            result('<p>她捂着包往后退：“我没有钱……你这人怎么这样。”</p><p>然后转身跑了，跑得比刚才站着的时候利索多了。</p>');
+          }
+        }
+      },
+      {
+        label: '按喇叭，让她让开', hint: '冷酷 · 但省下一切',
+        do: () => {
+          say('苏美女：' + G.name + '！你不是人！你会遭报应的！', 'chat');
+          result('<p>喇叭按了七秒，她让开了。</p><p>你从她身边开过去，没有减速。</p><p>末世里最贵的东西不是油，是心软。</p>');
+        }
+      }
+    ]
+  });
+}
+evSu2.id = 'su2';
+function evSu2(){
+  renderEvent({
+    tag: '旧人', tagClass: 'opp',
+    title: '她又出现了，这次带着三个人',
+    text: '合区之后，路变宽了，人也杂了。\n\n苏美女站在一辆改装皮卡前面，身后是三个脸上有疤的男人。她指着你的车：\n\n<i>“就是他。他车上什么都有，我亲眼看见的。”</i>',
+    choices: [
+      {
+        label: '先杀她', cls: 'primary', hint: '战斗 · 三个人，一个不留',
+        do: () => combat({
+          name: '苏美女一伙', hp: 150, atk: 18, desc: '三个刀手，一个女人。',
+          reward: { coin: 90 },
+          onWin: () => result('<p>皮卡上的货归你了。她到死都攥着那个包，包里是几件衣服和半块镜子。</p><p class="up">生存币 +90　燃油 +25　弹药 +4</p>')
+        })
+      },
+      {
+        label: '倒车走人', hint: '不必为一条命浪费子弹',
+        do: () => {
+          G.fuel = Math.max(0, G.fuel - 10);
+          result('<p>你挂了倒挡。三个人冲上来，只吃到一嘴尾气。</p><p>对付这种人，最好的报复是让她继续活着，继续在这条路上求人。</p><p class="down">燃油 -10</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 加油站 ----- */
+evGas.id = 'gas';
+function evGas(){
+  renderEvent({
+    tag: '地点', tagClass: 'opp',
+    title: '废弃服务区',
+    text: '加油站的顶棚塌了一半，便利店的门开着，里面被翻得像被洗过。\n\n油泵还在，但需要手动抽。远处有两辆车停着，看不清有没有人。',
+    choices: [
+      {
+        label: '进便利店搜', hint: '物资 · 可能有人先到',
+        do: () => {
+          if (Math.random() < 0.65){
+            const c = rint(20, 45);
+            gainCoin(c); heal(12);
+            result('<p>货架底下压着几包没过期的饼干和一瓶水。你蹲在后面吃完，胃里终于有了点重量。</p><p class="up">生存币 +' + c + '　生命 +12</p>');
+          } else {
+            combat({
+              name: '守店的饿狼', hp: 70, atk: 13, desc: '它已经很久没吃东西了，眼睛是绿的。',
+              reward: { coin: 40 },
+              onWin: () => result('<p>它倒在一堆罐头中间。你踩着它，把货架上剩下的东西全扫进包里。</p><p class="up">生存币 +40　生命 +10</p>')
+            });
+          }
+        }
+      },
+      {
+        label: '抽油，抽满就走', hint: '花 10 币买时间 · 燃油 +25',
+        do: () => {
+          if (G.coin < 10){ result('<p>你摸了摸口袋，连十枚都凑不出来。只能用手压泵，压了四十分钟，手臂发抖。</p><p class="up">燃油 +12</p>'); gainFuel(12); return; }
+          G.coin -= 10; gainFuel(28);
+          result('<p>你把软管插进油罐，用手压泵一下一下地压。柴油的味道冲得人发晕，但这是活命的味儿。</p><p class="up">燃油 +28　生存币 -10</p>');
+        }
+      },
+      { label: '不停，直接开过去', hint: '服务区是埋伏的高发地', do: () => result('<p>你从服务区的出口穿过去，没有减速。</p><p>后视镜里，便利店的门动了一下，出来一个人，站在原地看你走远。</p>') }
+    ]
+  });
+}
+
+/* ----- 尸狗 ----- */
+evDogs.id = 'dogs';
+function evDogs(){
+  renderEvent({
+    tag: '威胁', tagClass: 'mon',
+    title: '路上横着七条尸狗',
+    text: '它们围着一具被撕开的尸体，肋骨朝天。听见你的发动机，七颗头同时抬起来。\n\n前世你在这里丢过一条腿的皮。它们的牙齿上有东西，咬出来的伤口不会愈合。',
+    choices: [
+      {
+        label: '直接碾过去', cls: 'primary', hint: '战斗 · 全部撞死',
+        do: () => combat({
+          name: '尸狗群', hp: 85, atk: 12, desc: '七条，牙上挂着布条。',
+          reward: { coin: 50 },
+          onWin: () => result('<p>最后一条撞在保险杠上，滚了三圈不动了。车头凹了一块，但你还在。</p><p class="up">生存币 +50　斩获 +1</p>')
+        })
+      },
+      {
+        label: '扔一块肉引开', hint: '损失补给，换一条干净路',
+        do: () => {
+          hurt(6);
+          result('<p>你把储物箱里最后一块腌肉扔到路边。它们扑上去的时候，你已经开出去两百米。</p><p>胃里空了一整晚。</p><p class="down">生命 -6</p>');
+        }
+      },
+      {
+        label: '关灯，等它们走', hint: '熬时间 · 有概率被围',
+        do: () => {
+          if (Math.random() < 0.55) result('<p>你熄了火，在黑暗里坐了四十分钟。它们拖着那具尸体走远了。</p><p>你重新打火的时候，手在抖。</p>');
+          else combat({
+            name: '爬上车的尸狗', hp: 70, atk: 14, desc: '它们闻到了你身上的味道。',
+            reward: { coin: 45 }
+          });
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 铁皮箱有主 ----- */
+evIron.id = 'iron';
+function evIron(){
+  renderEvent({
+    tag: '争夺', tagClass: 'pvp',
+    title: '铁皮箱前站着一个人',
+    text: '一只半人高的铁皮箱摆在路心，像是刚从车上掉下来的。\n\n箱子旁边靠着一个瘦高个，正拿撬棍撬锁。他看见你，慢慢站起来，把撬棍横在身前。\n\n<i>“兄弟，我先看到的。”</i>',
+    choices: [
+      {
+        label: '“公路上的东西，谁拿到算谁的。”', cls: 'primary', hint: '战斗 · 赢者通吃',
+        do: () => combat({
+          name: '瘦高个', hp: 66, atk: 11, desc: '撬棍磨得很亮，是常用的人。',
+          reward: { coin: 60 },
+          onWin: () => result('<p>他倒下时手还搭在箱子上。你掰开他的手指，撬开了锁。</p><p>里面是一箱弹药和几袋盐。</p><p class="up">生存币 +60　弹药 +5</p>')
+        })
+      },
+      {
+        label: '一人一半', hint: '谈判 · 稳妥分成',
+        do: () => {
+          const c = rint(25, 45);
+          gainCoin(c); G.ammo = Math.min(30, G.ammo + 2);
+          result('<p>他犹豫了一下，点头。</p><p>你们各拿一半，全程没说话。临走时他忽然说：“你这种人，能活很久。”</p><p class="up">生存币 +' + c + '　弹药 +2</p>');
+        }
+      },
+      { label: '算了，绕开', hint: '不惹事，也不拿东西', do: () => result('<p>你把车往左打了一把，绕开箱子和人。</p><p>他在后面喊了句谢谢。</p><p>你没回头。这条路上，谢字最不值钱。</p>') }
+    ]
+  });
+}
+
+/* ----- 老K ----- */
+evLaok.id = 'laok';
+function evLaok(){
+  renderEvent({
+    tag: '商人', tagClass: 'loot',
+    title: '老K的流动黑市',
+    text: '一辆改装过的房车停在路肩，车顶支着遮阳棚，棚下摆着三只箱子。\n\n老K是个秃顶的胖子，笑起来眼睛全没了。\n\n<i>“独孤兄弟？久仰。我这儿什么都卖，就是不讲价。”</i>',
+    choices: [
+      {
+        label: '买情报（30 币）', hint: '获知前方路况 · 下一次必得物资',
+        do: () => {
+          if (G.coin < 30){ result('<p>“没钱？”他笑容不变，“那就当我没说。”</p>'); return; }
+          G.coin -= 30;
+          G.fore = true;
+          result('<p>他压低声音：“前面二十公里，有个五级车主翻车了，货散了一地，没人敢捡。”</p><p>你知道他说的是真的，因为你前世也见过那辆车。</p><p class="up">已获得情报：下一次前进必遇物资点</p>');
+        }
+      },
+      {
+        label: '买弹药（25 币 / 4 发）', hint: '弹药补充',
+        do: () => {
+          if (G.coin < 25){ result('<p>他把子弹盒往怀里一收：“赊账免谈。”</p>'); return; }
+          G.coin -= 25; G.ammo = Math.min(30, G.ammo + 4);
+          result('<p>四发，黄铜的，还带着油。</p><p class="up">弹药 +4　生存币 -25</p>');
+        }
+      },
+      {
+        label: '卖他点东西（+35 币）', hint: '用一点血换钱',
+        do: () => {
+          hurt(10); gainCoin(35);
+          result('<p>“血？现在这个价。”他抽了你一管，塞给你三十五枚。</p><p>“别死太快，我还想跟你做生意。”</p><p class="down">生命 -10　<span class="up">生存币 +35</span></p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 被追的少年 ----- */
+evBoy.id = 'boy';
+function evBoy(){
+  renderEvent({
+    tag: '抉择', tagClass: 'opp',
+    title: '一个少年在跑，后面追着两辆车',
+    text: '少年大概十五六岁，鞋跑丢了一只，怀里死死抱着一个黑色盒子。\n\n后面的皮卡按着喇叭，有人在喊：“把黑石放下！”。\n\n前世你救过他。他后来偷了你的车，跑了两百公里，死在一个加油站。',
+    choices: [
+      {
+        label: '横车拦住追兵', cls: 'primary', hint: '战斗 · 救下黑石',
+        do: () => combat({
+          name: '追猎二人组', hp: 105, atk: 15, desc: '两把砍刀，一辆皮卡。',
+          reward: { coin: 75 },
+          onWin: () => {
+            addAtk(3);
+            result('<p>少年把盒子塞给你，转身就跑，一句话没说。</p><p>盒子里是一块黑石，冰的。</p><p>你捏了捏，把它收进内袋。</p><p class="up">生存币 +75　战力 +3　黑石 ×1</p>');
+          }
+        })
+      },
+      {
+        label: '不管，继续开', hint: '前世就是这么开始的',
+        do: () => {
+          say('公屏：少年被拖下车，黑石易主。没人记得他叫什么。', 'dead');
+          result('<p>你从旁边开过去。少年的手在车窗上拍了一下，很轻。</p><p>你没有停。</p><p>末世第一课：任何阻拦你变强的人，不管男女老幼，都该死。可有时候，不救也是杀。</p>');
+        }
+      },
+      {
+        label: '停车，向他们收过路费', hint: '交易 · 三方都得罪',
+        do: () => {
+          if (Math.random() < 0.6){ gainCoin(50); result('<p>你横在路中间，摇下车窗：“过路费，五十。”</p><p>皮卡上的人骂了一句，还是扔了钱。少年趁乱跑了。</p><p class="up">生存币 +50</p>'); }
+          else combat({ name: '被激怒的皮卡司机', hp: 90, atk: 14, desc: '他觉得你在耍他。', reward: { coin: 55 } });
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 公路集市 ----- */
+evMarket.id = 'market';
+function evMarket(){
+  renderEvent({
+    tag: '地点', tagClass: 'loot',
+    title: '高架桥下的集市',
+    text: '十几辆车围成一个圈，中间生着火，有人在烤不知道什么肉。\n\n这是公路上的规矩：进了圈，不许动手。谁先动手，所有人一起打他。\n\n你可以在这里补给，也可以听听别人怎么说你。',
+    choices: [
+      {
+        label: '补给（40 币 · 满油 + 修车）', hint: '一次到位',
+        do: () => {
+          if (G.coin < 40){ result('<p>你把口袋翻了个底朝天，只凑出三十几枚。</p><p>摊主摇头：“下次再来。”</p>'); return; }
+          G.coin -= 40; gainFuel(100); heal(40); G.ammo = Math.min(30, G.ammo + 2);
+          result('<p>你加满了油，补了胎，还喝了一碗热汤。汤里有盐，喝完眼眶有点热。</p><p class="up">燃油回满　生命 +40　弹药 +2</p>');
+        }
+      },
+      {
+        label: '听他们在说什么', hint: '情报 · 关于榜一',
+        do: () => {
+          say('“那个' + G.name + '，一个人干掉了半个区。”', 'chat');
+          say('“他不救人，也不留活口。碰上他算你倒霉。”', 'chat');
+          gainCoin(15);
+          result('<p>你蹲在火堆边上，听他们聊了半个小时。</p><p>没人认出你。他们说到“' + G.name + '”三个字的时候，声音会不自觉压低。</p><p>你喝完汤，放下碗，走了。</p><p class="up">生存币 +15（有人塞给你的“消息费”）</p>');
+        }
+      },
+      {
+        label: '把黑石卖掉', hint: '大赚 · 但会被人盯上',
+        do: () => {
+          G.coin += 120; addAtk(-2);
+          say('有人在集市上出手了一块黑石，全场安静了三秒。', 'warn');
+          result('<p>“一百二。”</p><p>你报了价，对面连还价都没有。钱到手的时候，你感觉至少有四双眼睛记住了你的车牌。</p><p class="up">生存币 +120</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 灵体夜行 ----- */
+evGhost.id = 'ghost';
+function evGhost(){
+  renderEvent({
+    tag: '夜行', tagClass: 'mon',
+    title: '雾里有东西在走',
+    text: '天黑了。雾从路基下面升上来，路灯一盏一盏地灭。\n\n雾里有人形的轮廓，走路的姿势不对，膝盖是反的。它们不打灯，也不说话，只是跟着车灯走。\n\n前世你在这里熄了火，失去了三天记忆。',
+    choices: [
+      {
+        label: '关灯，熄火，屏住呼吸', hint: '赌一把 · 成功则无损通过',
+        do: () => {
+          if (Math.random() < 0.6) result('<p>你关了灯，连呼吸都放轻。它们在车外站了很久，其中一个贴着车窗看进来。</p><p>它没有脸。</p><p>天快亮的时候，它们走了。</p>');
+          else { hurt(22); result('<p>有人敲了三下车窗。</p><p>你没敢看。玻璃裂了一道缝，你的手臂上多了四道抓痕。</p><p class="down">生命 -22</p>'); }
+        }
+      },
+      {
+        label: '开远光，一脚油门冲过去', cls: 'primary', hint: '战斗 · 撞开一条路',
+        do: () => combat({
+          name: '雾中灵体', hp: 100, atk: 16, desc: '它没有脸，但你知道它在笑。',
+          reward: { coin: 65 },
+          onWin: () => result('<p>车头撞散了它，像撞进一团冷雾。你冲出了那片白，天边已经泛青。</p><p class="up">生存币 +65　斩获 +1</p>')
+        })
+      },
+      {
+        label: '掉头，绕远路', hint: '安全 · 但多烧油',
+        do: () => { G.fuel = Math.max(0, G.fuel - 18); result('<p>你掉了头，多绕了四十公里。</p><p>天亮的时候，你从另一头重新上了主路。</p><p class="down">燃油 -18</p>'); }
+      }
+    ]
+  });
+}
+
+/* ----- 假冒者 ----- */
+evFake.id = 'fake';
+function evFake(){
+  renderEvent({
+    tag: '冒名', tagClass: 'pvp',
+    title: '有人在用你的名字',
+    text: '前面围了一圈人。中间站着一个穿黑风衣的男人，正在分罐头。\n\n<i>“我' + G.name + '，说话算话。跟我走，保你们活。”</i>\n\n人群里有人欢呼。有人在小声说：“榜一居然这么好心。”</i>',
+    choices: [
+      {
+        label: '走过去，站在他面前', cls: 'primary', hint: '当场揭穿 · 大概率动手',
+        do: () => {
+          say(G.name + '：你叫' + G.name + '？那我叫什么。', 'me');
+          combat({
+            name: '冒充者', hp: 95, atk: 15, desc: '风衣下面藏着两把短刀。',
+            reward: { coin: 80 },
+            onWin: () => {
+              say('『全域通告』冒充榜一者已被本人当场清算。', 'headline');
+              result('<p>他倒下去的时候，人群鸦雀无声。</p><p>你捡起他的风衣，擦了擦刀。</p><p>“记住这张脸。下次再有人冒充，我连听的人一起算。”</p><p class="up">生存币 +80　斩获 +1</p>');
+            }
+          });
+        }
+      },
+      {
+        label: '在人群外看着', hint: '让他替你挡枪 · 但会积累麻烦',
+        do: () => {
+          gainCoin(20);
+          say('冒充“' + G.name + '”的人正在扩张势力，已有 200 人跟随。', 'warn');
+          result('<p>你靠在车门上，看他把罐头一个一个分出去。</p><p>有个老太太拉着他的手哭。他笑得很好看。</p><p>你转身走了。这个名字迟早要收回来，但不是今天。</p><p class="up">生存币 +20（有人把你当成了路人，给了点吃的）</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 残骸 ----- */
+evWreck.id = 'wreck';
+function evWreck(){
+  renderEvent({
+    tag: '拾荒', tagClass: 'loot',
+    title: '一辆翻倒的房车',
+    text: '房车侧翻在路基下，车门开着，里面有味道。\n\n车身上还贴着一张褪色的贴纸：“带着家人去看海”。',
+    choices: [
+      {
+        label: '下去翻', hint: '物资 · 也可能翻出别的东西',
+        do: () => {
+          const r = Math.random();
+          if (r < 0.55){ const c = rint(30, 65); gainCoin(c); gainFuel(12); result('<p>储物柜里有一整箱罐头、两桶油，还有一张全家福。</p><p>你把罐头和油搬上车，照片留在原地。</p><p class="up">生存币 +' + c + '　燃油 +12</p>'); }
+          else if (r < 0.8){ hurt(15); const c = rint(20, 40); gainCoin(c); result('<p>你刚探进半个身子，脚下的车身塌了一截，碎玻璃扎进小腿。</p><p>但你摸到了一只铁盒。</p><p class="down">生命 -15　<span class="up">生存币 +' + c + '</span></p>'); }
+          else combat({ name: '住在车里的人', hp: 80, atk: 13, desc: '他一直住在里面。他不打算搬走。', reward: { coin: 45 } });
+        }
+      },
+      {
+        label: '只卸轮胎和电瓶', hint: '稳 · 零件换钱',
+        do: () => { gainCoin(30); G.armor += 1; G.bonusArmor = (G.bonusArmor || 0) + 1; result('<p>你把还能用的轮胎卸下来，电瓶拆走，护甲上又加了一层铁皮。</p><p class="up">生存币 +30　护甲 +1</p>'); }
+      },
+      { label: '鸣笛三声，开走', hint: '给死人一个体面', do: () => { heal(5); result('<p>你按了三下喇叭，声音在空路上传得很远。</p><p>不知道为什么，心里舒服了一点。</p><p class="up">生命 +5</p>'); } }
+    ]
+  });
+}
+
+/* ----- 合区 ----- */
+function evMerge(){
+  G.phase = 2;
+  say('『全域通告』第 3 区与第 7 区合并完成。', 'headline', true);
+  say('新增幸存者 41,772 人。排行榜重新计算。', 'sys', true);
+  say('系统提示：合区后，强者密度提升 380%。请各位车主注意避让。', 'warn', true);
+  // 合区强者涌入
+  G.npcs.push({ name:'合区·铁面', score: 900, alive:true, noDie:true });
+  G.npcs.push({ name:'合区·断指', score: 780, alive:true, noDie:true });
+  G.npcs.push({ name:'龙族·敖苍', score: 1500, alive:true, noDie:true });
+  updateScore(); renderAll();
+  renderEvent({
+    tag: '合区', tagClass: 'copy',
+    title: '路突然变宽了',
+    text: '凌晨三点，公路两侧的护栏全部熄灭，然后又亮起来——颜色变了，从白变成了红。\n\n公屏上刷出一行金字：<b>合区完成</b>。\n\n你看见远处有车灯汇成一条河，全是没见过的车牌。他们的速度比你快，车比你重，看你的眼神比你更冷。\n\n从这一刻起，榜一不再是这个区的榜一。',
+    choices: [
+      {
+        label: '加速，抢在他们前面', hint: '抢里程 · 消耗燃油',
+        do: () => {
+          G.fuel = Math.max(0, G.fuel - 15);
+          G.distance += 60;
+          updateScore(); renderAll();
+          result('<p>你把油门踩到底，三轮车抖得像要散架。</p><p>一晚上超了十七辆车。天亮的时候，你已经在新地图的前列。</p><p class="up">里程 +60</p><p class="down">燃油 -15</p>');
+        }
+      },
+      {
+        label: '靠边，先看清谁在跑', hint: '情报 · 观察局势',
+        do: () => {
+          gainCoin(30);
+          result('<p>你把车停在路肩，熄了灯，数了一夜的车。</p><p>四十七辆。其中三辆的改装程度，你前世只在榜前十身上见过。</p><p>有一辆黑色的重卡，全程没有开灯，速度却比你快一倍。</p><p>你记住了它的尾号。</p><p class="up">生存币 +30（从一辆翻倒的车上捡的）</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 龙族降临 ----- */
+function evDragon(){
+  G.phase = 3;
+  say('『全域警报』龙域边界崩解。', 'headline', true);
+  say('天空出现裂口，有东西从里面看着这条公路。', 'dead', true);
+  say('系统建议：立刻靠边停车，关闭所有灯光。', 'warn', true);
+  say(G.name + '：停车的人，已经死了。', 'me', true);
+  renderEvent({
+    tag: '龙域', tagClass: 'copy',
+    title: '天裂了',
+    text: '云层像被人从中间撕开，裂口边缘烧成暗红色。\n\n一只眼睛贴在裂口上，比你的车还大。它缓慢地转动，扫过整条公路。\n\n脚下传来震动。很远的地方，有东西正在落地。',
+    choices: [
+      {
+        label: '继续往前开', cls: 'primary', hint: '进入终局区域',
+        do: () => { G.distance += 30; updateScore(); renderAll(); result('<p>你没有停车。眼睛跟着你移动了一段，然后移开了。</p><p>它没兴趣。它要找的不是你。</p><p class="up">里程 +30</p>'); }
+      },
+      {
+        label: '停车，抬头看它', hint: '获得龙族信息 · 小幅损耗',
+        do: () => { hurt(10); addAtk(2); result('<p>你下了车，站在路中间抬头。</p><p>那只眼睛也看见你了。</p><p>三秒后，它闭上了。你听见脑子里有个声音说：“有点意思。”</p><p class="down">生命 -10　<span class="up">战力 +2</span></p>'); }
+      }
+    ]
+  });
+}
+
+/* ----- 追杀者 ----- */
+function evHunter(){
+  renderEvent({
+    tag: '追杀', tagClass: 'pvp',
+    title: '七七追杀印记在发烫',
+    text: '手腕上的印记烧起来，皮肤下面有东西在走。\n\n公屏上刷出一行红字：<b>已锁定。距离：2.4 公里。</b>\n\n后面传来引擎声，很稳，是专门改装过的追击车。\n\n你笑了。前世你怕这个东西，怕了整整两年。现在你知道——每一个来杀你的人，都是来送钱的。',
+    choices: [
+      {
+        label: '停车，等他们上来', cls: 'primary', hint: '战斗 · 散财童子',
+        do: () => combat({
+          name: '七七追杀者', hp: 170, atk: 22, desc: '黑色追击车，车窗是焊死的。',
+          reward: { coin: 160 },
+          onWin: () => {
+            say('『全域通告』七七追杀令失败。目标仍然存活。', 'headline');
+            result('<p>追击车烧起来了。你从里面拖出两只箱子，一箱子弹，一箱币。</p><p>印记暗下去一点，但没有消失。它还会再来。</p><p class="up">生存币 +160　弹药 +8　生命 +15</p>');
+            G.ammo = Math.min(30, G.ammo + 8); heal(15);
+          }
+        })
+      },
+      {
+        label: '边跑边打', hint: '耗油 · 伤害略低',
+        do: () => {
+          G.fuel = Math.max(0, G.fuel - 15);
+          if (Math.random() < 0.65){ gainCoin(90); result('<p>你把车开成蛇形，从车窗伸手开枪。第三发打中了对方的散热器。</p><p>车翻了。你从旁边开过去，顺手捡了掉在地上的包。</p><p class="up">生存币 +90</p><p class="down">燃油 -15</p>'); }
+          else { hurt(20); gainCoin(40); result('<p>对方比你想象的难缠。一发子弹擦过你的肩膀。</p><p>最后是你撞上去的。两辆车一起打滑，你先爬了出来。</p><p class="down">生命 -20　<span class="up">生存币 +40</span></p>'); }
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 合区强者围杀 ----- */
+evHunt.id = 'hunt';
+function evHunt(){
+  renderEvent({
+    tag: '围杀', tagClass: 'pvp',
+    title: '三辆车把你逼下主路',
+    text: '他们从三个方向压过来，不急，也不开枪——像在赶一头牲口。\n\n中间那辆车摇下车窗，露出一张脸：\n\n<i>“' + G.name + '，对吧？有人出三千币买你的车，五千买你的人头。”</i>',
+    choices: [
+      {
+        label: '迎上去', cls: 'primary', hint: '战斗 · 一挑三',
+        do: () => combat({
+          name: '合区围杀者', hp: 210, atk: 24, desc: '三辆车，七个人，很专业。',
+          reward: { coin: 180 },
+          onWin: () => result('<p>七个人，最后站着的只有你。</p><p>三辆车都归你了，虽然有两辆已经开不动。</p><p class="up">生存币 +180　弹药 +6　战力 +5</p>')
+        })
+      },
+      {
+        label: '冲下路基，走荒路', hint: '赌 · 可能甩掉，也可能翻车',
+        do: () => {
+          G.fuel = Math.max(0, G.fuel - 20);
+          if (Math.random() < 0.55){ result('<p>三轮车冲下路基，在荒地上颠了十分钟，他们没有跟下来——他们的车太重。</p><p>你重新爬上主路时，天已经亮了。</p><p class="down">燃油 -20</p>'); }
+          else { hurt(25); result('<p>前轮陷进一个坑里。你听见后面有人笑。</p><p>你花了二十分钟把车推出来，身上多了几道口子。</p><p class="down">生命 -25　燃油 -20</p>'); }
+        }
+      }
+    ]
+  });
+}
+
+/* ----- S级副本：活体夜市 ----- */
+evNightMarket.id = 'nightmarket';
+function evNightMarket(){
+  if (G.nightMarket){
+    // 已通关则换成普通事件
+    return evSilver();
+  }
+  renderEvent({
+    tag: 'S级副本', tagClass: 'copy',
+    title: '活体夜市',
+    text: '路边凭空多了一条街。\n\n灯笼是红的，摊位是热的，摊主们笑着招呼你，脸上的肉却不会动。街口立着一块木牌：<b>入夜开市，天亮收摊。生人入内，需有身份。</b>\n\n公屏上跳出一行字：<b>区域副本·活体夜市（S级）已开启，死亡率 91.7%。</b>',
+    choices: [
+      {
+        label: '强闯，抢在规则生效前动手', cls: 'primary', hint: '战斗 · 硬碰硬',
+        do: () => combat({
+          name: '夜市巡守', hp: 190, atk: 26, desc: '三米高，脸是一张面具。',
+          reward: { coin: 150 },
+          onWin: () => {
+            G.nightMarket = true;
+            addAtk(6); G.coin += 80;
+            say('『全域通告』' + G.name + ' 强闯 S 级副本，活着出来了。', 'headline');
+            result('<p>面具碎在地上，后面是一团空的。</p><p>你闯进街尾的库房，里面堆着还没发出去的东西：黑石、军用燃油、一箱子弹。</p><p>天亮前，你从另一头开了出去。</p><p class="up">生存币 +230　战力 +6　弹药 +6</p>');
+            G.ammo = Math.min(30, G.ammo + 6);
+          }
+        })
+      },
+      {
+        label: '冒充“小凉子”混进去', hint: '智取 · 需要 40 币打点',
+        do: () => {
+          if (G.coin < 40){ result('<p>你翻遍口袋，凑不出打点的钱。守门的摊主笑着摇头：“没身份，就别进来了。”</p><p>你退了出来。街在你身后合拢，像一张嘴闭上。</p>'); return; }
+          G.coin -= 40;
+          chainNightMarket2();
+        }
+      },
+      {
+        label: '绕开副本', hint: '安全 · 错过 S 级奖励',
+        do: () => { result('<p>你把车往左一打，从那条街的背面绕过去。</p><p>后视镜里，整条街的灯笼同时转向你。</p><p>但你没有回头。</p>'); }
+      }
+    ]
+  });
+}
+
+function chainNightMarket2(){
+  renderEvent({
+    tag: 'S级副本', tagClass: 'copy',
+    title: '你成了“小凉子”',
+    text: '你花了四十枚币，从一个摊主手里买到一块木牌，上面刻着三个字：小凉子。\n\n守门的看了看牌子，又看了看你，侧身让开。\n\n街里比外面热。每一个摊位都在卖东西，每一个摊主都在看你。\n\n街尾有个笼子，笼子里关着一只狸猫。它抬起头，用人的眼神看你：\n\n<i>“一百多年了。让我看看，是谁来保释我了。”</i>',
+    choices: [
+      {
+        label: '砸开笼子', cls: 'primary', hint: '释放它 · 未知回报',
+        do: () => {
+          if (Math.random() < 0.7){
+            G.nightMarket = true; addAtk(10); addHpMax(30); G.hp = Math.min(G.maxHp, G.hp + 30);
+            say('『全域通告』活体夜市副本核心被带走。S级副本永久关闭。', 'headline');
+            result('<p>狸猫从笼子里走出来，抖了抖毛，变成一个穿长衫的老人。</p><p>“小子，你身上有股很熟的味道。”他嗅了嗅，“你死过一次。”</p><p>他没再多说，抬手在你额头点了一下。</p><p>整条街像被抽走了骨头，塌了下去。</p><p class="up">战力 +10　生命上限 +30</p>');
+          } else {
+            combat({
+              name: '夜市的真正主人', hp: 240, atk: 30, desc: '它一直在等有人打开那个笼子。',
+              reward: { coin: 220 },
+              onWin: () => { G.nightMarket = true; addAtk(5); result('<p>它倒下的时候，整条街的灯笼一起灭了。</p><p>你在黑暗里摸到一只箱子，抱起来就往外跑。</p><p class="up">生存币 +220　战力 +5</p>'); G.atk += 5; }
+            });
+          }
+        }
+      },
+      {
+        label: '先谈条件', hint: '要价 · 稳稳拿好处',
+        do: () => {
+          G.nightMarket = true; G.coin += 180; G.ammo = Math.min(30, G.ammo + 8);
+          result('<p>“保释可以。报酬呢？”</p><p>狸猫笑了：“你倒是第一个先问价的。”</p><p>它从笼子缝里递出一只布袋，沉得压手。</p><p class="up">生存币 +180　弹药 +8</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 黑市拍卖 ----- */
+evAuction.id = 'auction';
+function evAuction(){
+  renderEvent({
+    tag: '黑市', tagClass: 'loot',
+    title: '一场没有灯的拍卖',
+    text: '废弃的隧道里点着几盏矿灯，二十多个人围着一只台子。台上摆着三样东西：\n\n一块拳头大的黑石、一箱标着军用的燃油、一张写着“公路尽头”的地图。\n\n主持的人敲了敲桌子：“只收币。不赊账。不问来路。”',
+    choices: [
+      {
+        label: '拍黑石（120 币）', hint: '战力永久 +8',
+        do: () => {
+          if (G.coin < 120){ result('<p>你举了牌，举到八十就放下了。</p><p>黑石被别人拍走，那人回头看了你一眼。</p>'); return; }
+          G.coin -= 120; addAtk(8);
+          result('<p>黑石落进你手里，冰得刺骨。你把它贴在胸口，能感觉到它在慢慢变热。</p><p class="up">战力 +8　生存币 -120</p>');
+        }
+      },
+      {
+        label: '拍那张地图（100 币）', hint: '看清终局 · 里程 +50',
+        do: () => {
+          if (G.coin < 100){ result('<p>地图被一个戴帽子的人拍走了。他走的时候，你记住了他的鞋。</p>'); return; }
+          G.coin -= 100; G.distance += 50; updateScore(); renderAll();
+          result('<p>地图是手绘的，画到一半就断了。断掉的地方写着两个字：<b>龙域</b>。</p><p>你把地图烧了。你已经知道路了。</p><p class="up">里程 +50　生存币 -100</p>');
+        }
+      },
+      {
+        label: '什么都不拍，看谁在买', hint: '情报 · 小赚',
+        do: () => {
+          gainCoin(25);
+          result('<p>你站在最后一排，把每个人的手都看了一遍。</p><p>三只手上有印记，和你手腕上的一样。</p><p>你记住了他们的脸。</p><p class="up">生存币 +25</p>');
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 公路尽头的门 ----- */
+evGate.id = 'gate';
+function evGate(){
+  renderEvent({
+    tag: '终局', tagClass: 'copy',
+    title: '公路的尽头是一扇门',
+    text: '路在这里断了，断得很整齐，像被切开。\n\n断口上立着一扇铁门，门上没有锁，只有一行刻字：\n\n<b>“走到这里的人，可以进来。进来的人，只能出去一个。”</b>\n\n门后面是白光，白得看不见任何东西。',
+    choices: [
+      {
+        label: '推门进去', cls: 'primary', hint: '进入终局 · 最后一场',
+        do: () => { G.distance = 2070; G.finaled = false; updateScore(); renderAll(); finalBattle(); }
+      },
+      {
+        label: '在门口等一等', hint: '恢复状态 · 但会等来别人',
+        do: () => {
+          heal(60); gainFuel(40);
+          if (Math.random() < 0.5){
+            result('<p>你坐在门口，吃了点东西，睡了一觉。醒来的时候，门口多了一辆车。</p><p>车上没人。</p><p class="up">生命 +60　燃油 +40</p>');
+          } else {
+            result('<p>你刚闭上眼，就听见了引擎声。</p><p>有人比你更急。</p><p class="up">生命 +60　燃油 +40</p><p class="down">但你的位置暴露了。</p>');
+            combat({ name: '抢门者', hp: 200, atk: 28, desc: '他也想进去，而且不想排队。', reward: { coin: 140 } });
+          }
+        }
+      }
+    ]
+  });
+}
+
+/* ----- 龙族斥候 ----- */
+evDragonScout.id = 'scout';
+function evDragonScout(){
+  renderEvent({
+    tag: '龙族', tagClass: 'mon',
+    title: '一个穿甲的少年挡在路心',
+    text: '他看起来不到二十岁，一身黑甲，没有武器，站在路中间等你的车停下来。\n\n<i>“少主让我带句话：请帖已经送到，你可以不来。但公路尽头那扇门，只有龙族能开。”</i>\n\n他顿了顿，补了一句：\n\n<i>“我劝你别去。”</i>',
+    choices: [
+      {
+        label: '“让开。”', cls: 'primary', hint: '战斗 · 龙族斥候',
+        do: () => combat({
+          name: '龙族斥候', hp: 200, atk: 27, desc: '空手，但站姿像一把刀。',
+          reward: { coin: 150 },
+          onWin: () => { addAtk(4); result('<p>他倒下的时候还在笑：“你比我想的强。”</p><p>“那就……别去了。”</p><p class="up">生存币 +150　战力 +4</p>'); }
+        })
+      },
+      {
+        label: '收下请帖', hint: '进入龙族线 · 后期有额外选择',
+        do: () => {
+          G.dragonInvite = true; addAtk(3);
+          say('龙族少主的订婚请帖已送达。公屏炸了。', 'warn');
+          result('<p>请帖是黑色的，上面用金线绣着一条盘起来的龙。</p><p>你把它塞进内袋，和那块黑石放在一起。</p><p>“告诉你们少主，”你说，“我会去的。但不是去喝喜酒。”</p><p class="up">战力 +3</p>');
+        }
+      },
+      { label: '掉头绕路', hint: '避开龙族 · 里程受损', do: () => { G.distance = Math.max(0, G.distance - 40); updateScore(); renderAll(); result('<p>你掉了头，绕了很大一圈。</p><p>再上主路的时候，那个少年还站在原地，看着你。</p><p class="down">里程 -40</p>'); } }
+    ]
+  });
+}
+
+/* =========================================================
+   终局
+   ========================================================= */
+function finalBattle(){
+  G.finaled = true;
+  say('『全域通告』有人抵达公路尽头。', 'headline', true);
+  say('系统提示：本区存活人数 ' + (aliveNpcs().length + 1) + '。榜一争夺，开始。', 'sys', true);
+  renderEvent({
+    tag: '最终', tagClass: 'copy',
+    title: '门后的人',
+    text: '门后不是白光，是一片没有边的黑色平原。\n\n平原中央停着一辆黑色的重卡，车头上坐着一个人，一条腿垂下来，手里转着一枚印记——和你手腕上的一模一样。\n\n<i>“' + G.name + '。”他抬起头，“我等了你三季。”</i>\n\n<i>“你杀了这么多人，走到这里。你以为你是榜一？”</i>\n\n<i>“榜一不是杀出来的。是坐出来的。”</i>',
+    choices: [
+      {
+        label: '拔刀', cls: 'primary', hint: '最终战 · 龙族少主',
+        do: () => combat({
+          name: '龙族少主 · 敖苍', hp: 380, atk: 34, desc: '三季的榜一。他从没下过那辆车。',
+          reward: { coin: 400 },
+          onWin: () => ending('top')
+        })
+      },
+      {
+        label: '“那就让我坐上去。”', hint: '谈判 · 高风险',
+        do: () => {
+          if (G.level >= 5 && G.kills >= 10){
+            ending('throne');
+          } else {
+            hurt(35);
+            result('<p>他笑了，笑得很轻。</p><p>“你连五级都没到，凭什么坐？”</p><p>一道影子从车上掠下来，你的胸口像被重卡撞了一下。</p><p class="down">生命 -35</p>');
+            combat({
+              name: '龙族少主 · 敖苍', hp: 380, atk: 34, desc: '他不再给你说话的机会。',
+              reward: { coin: 400 },
+              onWin: () => ending('top')
+            });
+          }
+        }
+      }
+    ]
+  });
+}
+
+/* =========================================================
+   结局
+   ========================================================= */
+function die(cause){
+  if (G.ended) return;
+  G.ended = true;
+  G.fight = null;
+  say('『全域通告』幸存者 ' + G.name + ' 已陨落。死因：' + cause + '。', 'dead', true);
+  say('其载具与全部物资已回收，将在 30 秒后重新投放。', 'sys');
+  ending('death', cause);
+}
+
+function ending(type, cause){
+  G.ended = true;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  const score = G.score;
+  let title = '', sub = '', text = '', accent = '#e23c3c';
+  if (type === 'top'){
+    title = '榜一';
+    sub = 'THE ONE ON TOP';
+    text = '他倒下的时候，黑色的平原开始亮起来。\n\n你从他手里拿过那枚印记，按在自己手腕上。烧了一瞬，然后凉了。\n\n公屏上只剩下你的名字。\n\n公路还在往前延伸，长得看不见头。你把车开上去，第一次觉得这条路是自己的。';
+  } else if (type === 'throne'){
+    title = '坐上去了';
+    sub = 'YOU TOOK THE SEAT';
+    text = '你没有拔刀。\n\n你走过去，坐上了那辆黑色的重卡。他看了你很久，最后笑了一下，跳下车，走进黑里。\n\n榜一不是杀出来的，是坐出来的。\n\n这句话你记住了。因为你终于明白，坐上去的人，最后都要等下一个来杀自己的人。';
+    accent = '#e8b45a';
+  } else {
+    title = '陨落';
+    sub = 'YOU ARE THE MESSAGE';
+    text = '你倒在公路上，车灯还亮着，照着前面五十米空无一人的路。\n\n公屏上刷过一行字，很快被新的消息顶下去。\n\n这条路不记得任何人。它只记得谁走得更远。';
+  }
+
+  $('#endBody').innerHTML = `
+    <div class="end-t" style="color:${accent}">${title}</div>
+    <div class="end-sub">${sub}</div>
+    ${type === 'death' ? `<div class="end-text">死因：${cause || '未知'}</div>` : ''}
+    <div class="end-grid">
+      <div class="end-cell"><b>${Math.floor(G.distance)}</b><span>里程 KM</span></div>
+      <div class="end-cell"><b>${G.kills}</b><span>斩获</span></div>
+      <div class="end-cell"><b>#${G.rank >= 90 ? '--' : G.rank}</b><span>最终排名</span></div>
+      <div class="end-cell"><b>${G.level}</b><span>车主等级</span></div>
+      <div class="end-cell"><b>${score}</b><span>积分</span></div>
+      <div class="end-cell"><b>${G.day}</b><span>存活天数</span></div>
+    </div>
+    ${type !== 'death' ? `<div class="end-text" style="border-color:#e8b45a">${text.replace(/\n/g, '<br>')}</div>` : ''}
+    <button class="btn primary big" id="again" style="width:100%;align-items:center"><b>再来一世</b><span>记忆还在，从头再走</span></button>`;
+  $('#endMask').classList.add('on');
+  $('#again').onclick = () => {
+    $('#endMask').classList.remove('on');
+    openCreate();
+  };
+  renderAll();
+}
+
+/* =========================================================
+   整备 / 升级
+   ========================================================= */
+function openGarage(){
+  renderGarage();
+  $('#garageMask').classList.add('on');
+}
+
+function renderGarage(){
+  const cur = LEVELS[G.level - 1];
+  const nxt = LEVELS[G.level] || null;
+  let upHtml = '';
+  if (nxt){
+    const canLv = G.coin >= nxt.cost && G.kills >= nxt.need;
+    upHtml = `
+      <div class="shop-item">
+        <div class="l"><b>晋升 ${nxt.name}</b>
+          <span>生命上限 ${nxt.hp}　战力 ${nxt.atk}　护甲 ${nxt.armor}</span>
+          <span style="color:${G.kills >= nxt.need ? '#6c7d86' : '#c95555'}">需要斩获 ${G.kills}/${nxt.need}</span>
+        </div>
+        <div class="r"><span class="price">${nxt.cost} 币</span>
+          <button class="mini" data-up="${nxt.lv}" ${canLv ? '' : 'disabled'}>晋升</button></div>
+      </div>`;
+  } else {
+    upHtml = `<div class="shop-item"><div class="l"><b>已是五级车主</b><span>全域唯一。追杀印记在烧。</span></div><div class="r"><span class="price">MAX</span></div></div>`;
+  }
+
+  $('#garageBody').innerHTML = `
+    <div class="shop-sec">
+      <div class="shop-t">当前状态　·　${cur.name}　·　${G.car ? G.car.name : ''}</div>
+      <div class="shop-item">
+        <div class="l"><b>生命 ${Math.round(G.hp)} / ${G.maxHp}</b><span>修车 8 币 → 恢复 40 生命</span></div>
+        <div class="r"><button class="mini" id="buyHeal" ${G.coin >= 8 && G.hp < G.maxHp ? '' : 'disabled'}>修车</button></div>
+      </div>
+      <div class="shop-item">
+        <div class="l"><b>燃油 ${Math.round(G.fuel)} / ${G.maxFuel}</b><span>加油 6 币 → 补充 25 燃油</span></div>
+        <div class="r"><button class="mini" id="buyFuel" ${G.coin >= 6 && G.fuel < G.maxFuel ? '' : 'disabled'}>加油</button></div>
+      </div>
+      <div class="shop-item">
+        <div class="l"><b>弹药 ${G.ammo} / 30</b><span>买弹 7 币 → 1 发</span></div>
+        <div class="r"><button class="mini" id="buyAmmo" ${G.coin >= 7 && G.ammo < 30 ? '' : 'disabled'}>买弹</button></div>
+      </div>
+    </div>
+    <div class="shop-sec">
+      <div class="shop-t">载具升级</div>
+      ${upHtml}
+    </div>
+    <div class="shop-sec">
+      <div class="shop-t">车主信息</div>
+      <div class="shop-item">
+        <div class="l"><b>名字</b><span>公屏播报、排行榜都用这个名字</span></div>
+        <div class="r"><input class="mini-in" id="renameIn" maxlength="8" value="${G.name}"><button class="mini" id="renameBtn">改名</button></div>
+      </div>
+      <div class="shop-item">
+        <div class="l"><b>${G.car ? G.car.name : '报废三轮 · 初号'}</b><span>${G.car ? G.car.desc : ''}</span></div>
+        <div class="r"><span class="price">载具</span></div>
+      </div>
+    </div>
+    <div class="shop-sec">
+      <div class="shop-t">提示</div>
+      <p style="font-size:12px;color:#6c7d86;line-height:1.9">晋升到五级车主后，你会被烙下<b style="color:#e23c3c">七七追杀印记</b>。每前进三段，就有追杀者上门。\n不过他们带的东西，比商店里卖的便宜多了。</p>
+    </div>`;
+
+  $('#buyHeal').onclick = () => { if (G.coin < 8) return; G.coin -= 8; heal(40); renderGarage(); renderAll(); };
+  $('#buyFuel').onclick = () => { if (G.coin < 6) return; G.coin -= 6; gainFuel(25); renderGarage(); renderAll(); };
+  $('#renameBtn').onclick = () => {
+    const v = ($('#renameIn').value || '').replace(/[<>"']/g, '').trim().slice(0, 8);
+    if (!v) return;
+    G.name = v;
+    renderAll(); save();
+    toast('已改名：' + v);
+  };
+  $('#buyAmmo').onclick = () => { if (G.coin < 7) return; G.coin -= 7; G.ammo = Math.min(30, G.ammo + 1); renderGarage(); renderAll(); };
+  const upBtn = $('#garageBody').querySelector('[data-up]');
+  if (upBtn){
+    upBtn.onclick = () => {
+      const lv = +upBtn.dataset.up;
+      const d = LEVELS[lv - 1];
+      if (G.coin < d.cost || G.kills < d.need) return;
+      G.coin -= d.cost;
+      G.level = lv;
+      const car = G.car || CARS[0];
+      G.maxHp = d.hp + car.hp + (G.bonusHp || 0);
+      G.hp = Math.min(G.maxHp, G.hp + 40);
+      G.atk = d.atk + car.atk + (G.bonusAtk || 0);
+      G.armor = Math.max(0, car.armor) + d.armor + (G.level >= 4 ? 3 : 0) + (G.bonusArmor || 0);
+      updateScore();
+      if (lv === 5){
+        G.mark = true;
+        say('『全域通告』全域首位五级车主诞生：' + G.name + '。', 'headline');
+        say('系统提示：已为其烙下七七追杀印记。猎杀开始。', 'warn');
+        G.npcs.push({ name:'七七·猎首', score: 1600, alive: true, noDie:true });
+      } else {
+        say(G.name + ' 晋升 ' + d.name + '，排名上升。', 'rank');
+      }
+      renderGarage(); renderAll(); save();
+    };
+  }
+}
+
+/* =========================================================
+   启动
+   ========================================================= */
+/* =========================================================
+   创建车主：名字 / 随机载具 / 随机物资
+   ========================================================= */
+let draft = { name:'', cars:[], car:null, items:[], rerolled:false };
+
+function openCreate(){
+  draft = { name:'', cars:[], car:null, items:[], rerolled:false };
+  createStep1();
+  $('#create').classList.remove('gone');
+}
+
+function createStep1(){
+  $('#createBox').innerHTML = `
+    <div class="step-line">车主登记 <b>01 / 03</b> · 末世公路管理局</div>
+    <h2>先给自己一个名字</h2>
+    <p class="tip">公屏会记住这个名字。你杀人、你上榜、你死，都会用它播报。<b>（最多 8 个字）</b></p>
+    <input class="namein" id="nmIn" maxlength="8" placeholder="独孤求败" value="${draft.name}">
+    <div class="row-end">
+      <button class="btn primary big" id="st1"><b>下一步</b><span>抽取你的载具</span></button>
+    </div>`;
+  const inp = $('#nmIn');
+  setTimeout(() => inp.focus(), 60);
+  const next = () => {
+    draft.name = (inp.value || '').replace(/[<>"']/g, '').trim().slice(0, 8) || '独孤求败';
+    createStep2();
+  };
+  $('#st1').onclick = next;
+  inp.onkeydown = e => { if (e.key === 'Enter') next(); };
+}
+
+function carStatText(c){
+  const s = n => (n >= 0 ? '+' : '') + n;
+  const k = n => (n < 0 ? 'bad' : '');
+  return `生命 <b class="${k(c.hp)}">${s(c.hp)}</b>　战力 <b class="${k(c.atk)}">${s(c.atk)}</b><br>
+          护甲 <b class="${k(c.armor)}">${s(c.armor)}</b>　油箱 <b class="${k(c.fuel)}">${s(c.fuel)}</b><br>
+          油耗 <b>×${c.fuelFactor}</b>　每段里程 <b class="${k(c.km)}">${s(c.km)}</b>`;
+}
+
+function createStep2(){
+  if (!draft.cars.length){
+    const pool = CARS.slice();
+    draft.cars = [];
+    while (draft.cars.length < 3 && pool.length){
+      draft.cars.push(pool.splice(rnd(pool.length), 1)[0]);
+    }
+  }
+  renderCars();
+}
+
+function renderCars(){
+  $('#createBox').innerHTML = `
+    <div class="step-line">载具抽取 <b>02 / 03</b> · 全域随机分配</div>
+    <h2>系统丢给你三把钥匙</h2>
+    <p class="tip">抽到什么算什么，选一辆开上路。<b>载具属性会跟随整局</b>：血、攻击、护甲、油箱、油耗、每段里程都不同。</p>
+    <div class="cars" id="cars">
+      ${draft.cars.map((c, i) => `
+        <div class="carcard ${draft.car && draft.car.id === c.id ? 'sel' : ''}" data-i="${i}">
+          <div class="tagx">已选</div>
+          <div class="k">载具 0${i + 1}</div>
+          <h3>${c.name}</h3>
+          <div class="d">${c.desc}</div>
+          <div class="st">${carStatText(c)}</div>
+        </div>`).join('')}
+    </div>
+    <div class="row-end">
+      <button class="btn" id="re" ${draft.rerolled ? 'disabled' : ''}><b>${draft.rerolled ? '已重抽过' : '重抽一次'}</b><span>${draft.rerolled ? '每局只有一次' : '仅一次机会'}</span></button>
+      <button class="btn primary big" id="st2" ${draft.car ? '' : 'disabled'}><b>就这辆，上车</b><span>${draft.car ? draft.car.name : '先选一辆'}</span></button>
+    </div>`;
+
+  const cards = $('#createBox').querySelectorAll('.carcard');
+  cards.forEach(el => {
+    el.onclick = () => {
+      draft.car = draft.cars[+el.dataset.i];
+      cards.forEach(x => x.classList.remove('sel'));
+      el.classList.add('sel');
+      const b = $('#st2');
+      b.disabled = false;
+      b.querySelector('span').textContent = draft.car.name;
+    };
+  });
+  $('#re').onclick = () => {
+    if (draft.rerolled) return;
+    draft.rerolled = true;
+    draft.cars = [];
+    draft.car = null;
+    createStep2();
+  };
+  $('#st2').onclick = () => { if (draft.car) createStep3(); };
+}
+
+function createStep3(){
+  const pool = ITEMS_POOL.slice();
+  draft.items = [];
+  while (draft.items.length < 3 && pool.length){
+    draft.items.push(pool.splice(rnd(pool.length), 1)[0]);
+  }
+  $('#createBox').innerHTML = `
+    <div class="step-line">初始物资 <b>03 / 03</b> · 随机发放</div>
+    <h2>车斗里还剩这么点东西</h2>
+    <p class="tip">随机三件，全部带走。左侧「随身物资」点一下就能用，<b>用一件少一件</b>。</p>
+    <div class="items3">
+      ${draft.items.map(it => `<div class="icard"><b>${it.name}</b><span>${it.desc}</span></div>`).join('')}
+    </div>
+    <div class="row-end">
+      <button class="btn" id="back2"><b>换辆车</b><span>重新挑载具</span></button>
+      <button class="btn primary big" id="st3"><b>开车上路</b><span>${draft.name}　·　${draft.car.name}</span></button>
+    </div>`;
+  $('#back2').onclick = renderCars;
+  $('#st3').onclick = () => {
+    $('#create').classList.add('gone');
+    newGame(draft);
+  };
+}
+
+function newGame(cfg){
+  cfg = cfg || {};
+  G = defaultState();
+  G.fight = null;
+  G.name = cfg.name || '独孤求败';
+  G.car = cfg.car || CARS[0];
+  G.items = (cfg.items || []).slice();
+  G.maxHp = LEVELS[0].hp + G.car.hp;
+  G.hp = G.maxHp;
+  G.atk = LEVELS[0].atk + G.car.atk;
+  G.armor = Math.max(0, G.car.armor);
+  G.maxFuel = 100 + G.car.fuel;
+  G.fuel = Math.min(60, G.maxFuel);
+  feedEl.innerHTML = '';
+  _q = []; _busy = false;
+  renderAll();
+  stageEl.innerHTML = `<div class="inner">
+      <div class="idle-tag">系统正在核对车主信息 <em>·</em> 请勿离开公路</div>
+      <h2 class="stage-h">载入中……</h2>
+      <p class="stage-p">${G.name}　·　${G.car.name}　·　正在为你匹配一条没有尽头的路。</p></div>`;
+  LOCKED = true;
+  intro();
+}
+
+async function intro(){
+  await say('【全域通告】第 7 赛季 · 公路求生　世界加载完毕。', 'sys', true);
+  await say('参与幸存者：1,204,338 人　可用载具：1 辆　可用公路：1 条', 'sys', true);
+  await say('倒计时　5 … 4 … 3 … 2 … 1', 'warn', true);
+  await say('【规则】一辆车，一条路。活到尽头的人，登榜一。', 'sys', true);
+  await say('【规则】弱者埋葬于公路，强者以公路为阶。', 'sys', true);
+  await say(G.name + '：上一世，我在这条路上爬了八年，最后成了灰。', 'me', true);
+  await say(G.name + '：这一世，我不救任何人，也不少走一米。', 'me', true);
+  LOCKED = false;
+  toIdle();
+}
+
+function resume(saved){
+  G = Object.assign(defaultState(), saved);
+  G.fight = null;
+  G.ended = false;
+  if (!G.car) G.car = CARS[0];
+  if (!G.items) G.items = [];
+  if (!G.name) G.name = '独孤求败';
+  G.maxFuel = 100 + G.car.fuel;
+  renderAll();
+  feedEl.innerHTML = '';
+  say('【系统】检测到未完成的征程，已恢复：' + Math.floor(G.distance) + ' km / 存活 ' + G.day + ' 天。', 'sys');
+  say('【系统】公路尽头仍在 ' + Math.max(0, 2070 - Math.floor(G.distance)) + ' 公里外。', 'sys');
+  LOCKED = false;
+  toIdle();
+}
+
+function boot(){
+  feedEl = $('#feed');
+  stageEl = $('#stageIn');
+  $('#btnStart').onclick = () => {
+    $('#intro').classList.add('gone');
+    openCreate();
+  };
+  $('#gClose').onclick = () => $('#garageMask').classList.remove('on');
+  $('#garageMask').onclick = e => { if (e.target.id === 'garageMask') $('#garageMask').classList.remove('on'); };
+
+  const saved = load();
+  if (saved && saved.distance > 0){
+    $('#btnContinue').style.display = 'flex';
+    $('#contInfo').textContent = '里程 ' + Math.floor(saved.distance) + ' km · ' + (LEVELS[(saved.level || 1) - 1] || LEVELS[0]).name;
+    $('#btnContinue').onclick = () => {
+      $('#intro').classList.add('gone');
+      resume(saved);
+    };
+  } else {
+    $('#btnStart').style.display = 'flex';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space') return;
+    const drive = $('#btnDrive');
+    if (drive){ e.preventDefault(); drive.click(); }
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
